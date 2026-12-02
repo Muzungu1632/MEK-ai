@@ -1,0 +1,2 @@
+# MEK-ai
+Personal AI

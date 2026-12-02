@@ -19,7 +19,7 @@ class Repository(private val db: AppDatabase) {
 
     suspend fun addScore(area: Area, score: Int, note: String, isBaseline: Boolean, timestamp: Long) {
         if (isBaseline) {
-            val existing = db.testScoreDao().baselinesForArea(area).first()
+            val existing = db.testScoreDao().baselinesForArea(area)
             existing.forEach { db.testScoreDao().update(it.copy(isBaseline = false)) }
         }
         db.testScoreDao().insert(

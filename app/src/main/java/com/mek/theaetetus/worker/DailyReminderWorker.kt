@@ -10,6 +10,7 @@ import androidx.core.content.ContextCompat
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.mek.theaetetus.R
+import kotlinx.coroutines.flow.first
 import com.mek.theaetetus.TheaetetusApp
 import com.mek.theaetetus.data.AppDatabase
 import java.time.LocalDate
@@ -32,9 +33,7 @@ class DailyReminderWorker(
         }
 
         val today = LocalDate.now().toEpochDay()
-        val existing = AppDatabase.get(context).reflectionDao().let { dao ->
-            kotlinx.coroutines.flow.first(dao.answerForDay(today))
-        }
+        val existing = AppDatabase.get(context).reflectionDao().answerForDay(today).first()
         if (existing != null && existing.answer.isNotBlank()) {
             return Result.success()
         }

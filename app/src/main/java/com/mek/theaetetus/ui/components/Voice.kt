@@ -74,9 +74,9 @@ fun rememberSpeaker(): Speaker {
 private fun configureVoice(tts: TextToSpeech) {
     val voices = tts.voices ?: return
     val dutch = voices.filter { it.locale.language == "nl" }
-    val preferred = dutch.firstOrNull { !it.isNetworkRequired }
+    val preferred = dutch.firstOrNull { !it.isNetworkConnectionRequired() }
         ?: dutch.firstOrNull()
-        ?: voices.firstOrNull { !it.isNetworkRequired }
+        ?: voices.firstOrNull { !it.isNetworkConnectionRequired() }
         ?: tts.defaultVoice
     preferred?.let { tts.voice = it }
     runCatching { tts.setLanguage(Locale("nl", "NL")) }
@@ -157,7 +157,7 @@ fun VoiceInputButton(
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
         }
         listening = true
-        val started = runCatching { rec.startListening(intent) }.getOrDefault(false)
+        val started = runCatching { rec.startListening(intent); true }.getOrDefault(false)
         if (!started) {
             listening = false
             Toast.makeText(context, "Spraakherkenning kon niet starten", Toast.LENGTH_SHORT).show()

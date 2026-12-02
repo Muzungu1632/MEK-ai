@@ -14,6 +14,7 @@ import com.mek.theaetetus.data.model.TestScore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -96,7 +97,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     suspend fun exportData(): com.mek.theaetetus.util.Exporter.ExportData {
-        val scores = repository.allScores().let { flow -> kotlinx.coroutines.flow.first(flow) }
+        val scores = repository.allScores().first()
         return com.mek.theaetetus.util.Exporter.ExportData(
             scores = scores,
             assignments = assignments.value,

@@ -56,6 +56,7 @@ private val suggestions = listOf(
 @Composable
 fun ChatScreen(vm: MainViewModel) {
     val messages by vm.chatMessages.collectAsStateWithLifecycle()
+    val settings by vm.settings.collectAsStateWithLifecycle()
     var input by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
 
@@ -94,7 +95,11 @@ fun ChatScreen(vm: MainViewModel) {
                             style = MaterialTheme.typography.titleMedium
                         )
                         Text(
-                            text = "Je empathische coach voor persoonlijke ontwikkeling",
+                            text = if (settings?.aiEnabled == true) {
+                                "Empathische AI-coach (Mistral) — chat alleen naar de AI"
+                            } else {
+                                "Je empathische coach — alles blijft lokaal"
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

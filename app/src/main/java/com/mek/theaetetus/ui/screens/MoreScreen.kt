@@ -18,11 +18,15 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -33,6 +37,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.mek.theaetetus.ui.MainViewModel
 import com.mek.theaetetus.util.Exporter
+import com.mek.theaetetus.util.SecurePrefs
 import com.mek.theaetetus.worker.DailyReminderWorker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -124,6 +129,57 @@ fun MoreScreen(
                             }
                         )
                     }
+                }
+            }
+        }
+
+        item {
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("AI-koppeling (Mistral)", style = MaterialTheme.typography.titleMedium)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("AI-coach gebruiken in chat")
+                        Switch(
+                            checked = settings?.aiEnabled == true,
+                            onCheckedChange = { enabled ->
+                                settings?.let { vm.updateSettings(it.copy(aiEnabled = enabled)) }
+                            }
+                        )
+                    }
+                    var apiKey by remember { mutableStateOf("") }
+                    var model by remember { mutableStateOf(settings?.aiModel ?: "mistral-small-latest") }
+                    OutlinedTextField(
+                        value = apiKey,
+                        onValueChange = { apiKey = it },
+                        label = { Text("Mistral API-sleutel") },
+                        placeholder = { Text(if (SecurePrefs.hasApiKey(context)) "Opgeslagen" else "plak je sleutel") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = model,
+                        onValueChange = {
+                            model = it
+                            settings?.let { s -> vm.updateSettings(s.copy(aiModel = it.trim())) }
+                        },
+                        label = { Text("Model") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Button(
+                        onClick = { SecurePrefs.saveApiKey(context, apiKey.trim()) },
+                        enabled = apiKey.isNotBlank(),
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Sleutel lokaal versleuteld opslaan") }
+                    Text(
+                        text = "Privacy: alleen je chatberichten worden naar Mistral AI gestuurd, " +
+                            "met jouw eigen sleutel (lokaal versleuteld). Scores, sessies, reflectie en " +
+                            "cannabis blijven 100% op je toestel. Zonder sleutel of internet gebruikt de app de lokale coach.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         }

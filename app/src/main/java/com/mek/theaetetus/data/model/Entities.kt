@@ -55,7 +55,9 @@ data class CannabisEntry(
 data class AppSettings(
     @PrimaryKey val id: Int = 1,
     val reflectionEnabled: Boolean = true,
-    val reminderEnabled: Boolean = false
+    val reminderEnabled: Boolean = false,
+    val aiEnabled: Boolean = false,
+    val aiModel: String = "mistral-small-latest"
 )
 
 enum class ChatRole { USER, COACH }

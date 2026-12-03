@@ -74,6 +74,9 @@ object CoachEngine {
         Response("Interessant om te horen.", "Wat hoop je dat er verandert?")
     )
 
+    fun isCrisis(input: String): Boolean =
+        crisisKeywords.any { it in input.lowercase() }
+
     fun reply(input: String, history: List<ChatMessage>): String {
         val text = input.lowercase()
         if (crisisKeywords.any { it in text }) return crisisReply

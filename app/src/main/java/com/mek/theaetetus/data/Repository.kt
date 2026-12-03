@@ -9,7 +9,6 @@ import com.mek.theaetetus.data.model.ChatRole
 import com.mek.theaetetus.data.model.ReflectionAnswer
 import com.mek.theaetetus.data.model.SessionLog
 import com.mek.theaetetus.data.model.TestScore
-import com.mek.theaetetus.util.CoachEngine
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 
@@ -97,12 +96,16 @@ class Repository(private val db: AppDatabase) {
 
     fun chatMessages(): Flow<List<ChatMessage>> = db.chatDao().all()
 
-    suspend fun sendChat(text: String) {
-        val now = System.currentTimeMillis()
-        db.chatDao().insert(ChatMessage(role = ChatRole.USER, text = text, timestamp = now))
-        val history = db.chatDao().all().first()
-        val reply = CoachEngine.reply(text, history)
-        db.chatDao().insert(ChatMessage(role = ChatRole.COACH, text = reply, timestamp = now + 1))
+    suspend fun insertUserMessage(text: String) {
+        db.chatDao().insert(
+            ChatMessage(role = ChatRole.USER, text = text, timestamp = System.currentTimeMillis())
+        )
+    }
+
+    suspend fun insertCoachMessage(text: String) {
+        db.chatDao().insert(
+            ChatMessage(role = ChatRole.COACH, text = text, timestamp = System.currentTimeMillis() + 1)
+        )
     }
 
     fun settings(): Flow<AppSettings?> = db.settingsDao().observe()

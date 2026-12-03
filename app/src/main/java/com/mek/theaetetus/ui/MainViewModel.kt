@@ -12,6 +12,9 @@ import com.mek.theaetetus.data.model.AssignmentType
 import com.mek.theaetetus.data.model.ChatMessage
 import com.mek.theaetetus.data.model.SessionLog
 import com.mek.theaetetus.data.model.TestScore
+import com.mek.theaetetus.util.AiCoachClient
+import com.mek.theaetetus.util.CoachEngine
+import com.mek.theaetetus.util.SecurePrefs
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -49,7 +52,24 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         repository.chatMessages().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     fun sendChat(text: String) {
-        viewModelScope.launch { repository.sendChat(text) }
+        viewModelScope.launch {
+            repository.insertUserMessage(text)
+            val history = repository.chatMessages().first()
+            val reply = if (CoachEngine.isCrisis(text)) {
+                CoachEngine.reply(text, history)
+            } else {
+                val useAi = settings.value?.aiEnabled == true
+                val apiKey = if (useAi) SecurePrefs.getApiKey(getApplication()) else null
+                if (useAi && apiKey != null) {
+                    runCatching {
+                        AiCoachClient.chat(apiKey, settings.value?.aiModel ?: "mistral-small-latest", history)
+                    }.getOrElse { CoachEngine.reply(text, history) }
+                } else {
+                    CoachEngine.reply(text, history)
+                }
+            }
+            repository.insertCoachMessage(reply)
+        }
     }
 
     val settings: StateFlow<AppSettings?> =

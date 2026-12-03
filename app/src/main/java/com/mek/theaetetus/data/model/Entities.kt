@@ -57,3 +57,13 @@ data class AppSettings(
     val reflectionEnabled: Boolean = true,
     val reminderEnabled: Boolean = false
 )
+
+enum class ChatRole { USER, COACH }
+
+@Entity(tableName = "chat_messages")
+data class ChatMessage(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val role: ChatRole,
+    val text: String,
+    val timestamp: Long
+)

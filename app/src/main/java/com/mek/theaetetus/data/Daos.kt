@@ -9,6 +9,7 @@ import com.mek.theaetetus.data.model.AppSettings
 import com.mek.theaetetus.data.model.Area
 import com.mek.theaetetus.data.model.Assignment
 import com.mek.theaetetus.data.model.CannabisEntry
+import com.mek.theaetetus.data.model.ChatMessage
 import com.mek.theaetetus.data.model.ReflectionAnswer
 import com.mek.theaetetus.data.model.SessionLog
 import com.mek.theaetetus.data.model.TestScore
@@ -107,6 +108,18 @@ interface CannabisDao {
     fun countUsedSince(fromDay: Long): Flow<Int>
 
     @Query("DELETE FROM cannabis_entries")
+    suspend fun deleteAll()
+}
+
+@Dao
+interface ChatDao {
+    @Insert
+    suspend fun insert(message: ChatMessage): Long
+
+    @Query("SELECT * FROM chat_messages ORDER BY timestamp ASC")
+    fun all(): Flow<List<ChatMessage>>
+
+    @Query("DELETE FROM chat_messages")
     suspend fun deleteAll()
 }
 

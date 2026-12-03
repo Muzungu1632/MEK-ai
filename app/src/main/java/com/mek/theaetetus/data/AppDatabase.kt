@@ -7,6 +7,7 @@ import androidx.room.RoomDatabase
 import com.mek.theaetetus.data.model.AppSettings
 import com.mek.theaetetus.data.model.Assignment
 import com.mek.theaetetus.data.model.CannabisEntry
+import com.mek.theaetetus.data.model.ChatMessage
 import com.mek.theaetetus.data.model.ReflectionAnswer
 import com.mek.theaetetus.data.model.SessionLog
 import com.mek.theaetetus.data.model.TestScore
@@ -18,13 +19,15 @@ import com.mek.theaetetus.data.model.TestScore
         SessionLog::class,
         ReflectionAnswer::class,
         CannabisEntry::class,
-        AppSettings::class
+        AppSettings::class,
+        ChatMessage::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun testScoreDao(): TestScoreDao
+    abstract fun chatDao(): ChatDao
     abstract fun assignmentDao(): AssignmentDao
     abstract fun sessionDao(): SessionDao
     abstract fun reflectionDao(): ReflectionDao
@@ -40,7 +43,7 @@ abstract class AppDatabase : RoomDatabase() {
                 context.applicationContext,
                 AppDatabase::class.java,
                 "theaetetus.db"
-            ).build().also { INSTANCE = it }
+            ).fallbackToDestructiveMigration().build().also { INSTANCE = it }
         }
     }
 }

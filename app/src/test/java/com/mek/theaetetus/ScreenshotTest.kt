@@ -11,12 +11,15 @@ import com.mek.theaetetus.data.model.Area
 import com.mek.theaetetus.data.model.Assignment
 import com.mek.theaetetus.data.model.AssignmentType
 import com.mek.theaetetus.data.model.CannabisEntry
+import com.mek.theaetetus.data.model.ChatMessage
+import com.mek.theaetetus.data.model.ChatRole
 import com.mek.theaetetus.data.model.ReflectionAnswer
 import com.mek.theaetetus.data.model.SessionLog
 import com.mek.theaetetus.data.model.TestScore
 import com.mek.theaetetus.ui.MainViewModel
 import com.mek.theaetetus.ui.screens.AssignmentsScreen
 import com.mek.theaetetus.ui.screens.CannabisScreen
+import com.mek.theaetetus.ui.screens.ChatScreen
 import com.mek.theaetetus.ui.screens.DashboardScreen
 import com.mek.theaetetus.ui.screens.MoreScreen
 import com.mek.theaetetus.ui.screens.ReflectionScreen
@@ -92,6 +95,8 @@ class ScreenshotTest {
                 )
             )
             db.cannabisDao().insert(CannabisEntry(day = LocalDate.now().toEpochDay(), used = false))
+            db.chatDao().insert(ChatMessage(role = ChatRole.USER, text = "Ik ervaar veel stress de laatste tijd", timestamp = now - 60_000))
+            db.chatDao().insert(ChatMessage(role = ChatRole.COACH, text = "Het klinkt alsof er veel op je drukt. Wat speelt er op dit moment het meest?", timestamp = now - 30_000))
         }
     }
 
@@ -123,6 +128,9 @@ class ScreenshotTest {
 
     private fun vm(): MainViewModel =
         MainViewModel(ApplicationProvider.getApplicationContext<Application>())
+
+    @Test
+    fun screenshotCoach() = shoot("00-coach", { ChatScreen(vm()) })
 
     @Test
     fun screenshotDashboard() = shoot("01-dashboard", { DashboardScreen(vm()) })

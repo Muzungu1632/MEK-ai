@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">Theaetetus</string>
     <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_coach">Coach</string>
     <string name="nav_assignments">Opdrachten</string>
     <string name="nav_sessions">Sessies</string>
     <string name="nav_reflection">Reflectie</string>

@@ -9,6 +9,7 @@ import com.mek.theaetetus.data.model.AppSettings
 import com.mek.theaetetus.data.model.Area
 import com.mek.theaetetus.data.model.Assignment
 import com.mek.theaetetus.data.model.AssignmentType
+import com.mek.theaetetus.data.model.ChatMessage
 import com.mek.theaetetus.data.model.SessionLog
 import com.mek.theaetetus.data.model.TestScore
 import kotlinx.coroutines.flow.Flow
@@ -43,6 +44,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     val allReflections: StateFlow<List<com.mek.theaetetus.data.model.ReflectionAnswer>> =
         repository.allReflections().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val chatMessages: StateFlow<List<ChatMessage>> =
+        repository.chatMessages().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    fun sendChat(text: String) {
+        viewModelScope.launch { repository.sendChat(text) }
+    }
 
     val settings: StateFlow<AppSettings?> =
         repository.settings().map { it ?: AppSettings() }

@@ -57,6 +57,7 @@ private val suggestions = listOf(
 fun ChatScreen(vm: MainViewModel) {
     val messages by vm.chatMessages.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
+    val onDevice by vm.onDeviceAiAvailable.collectAsStateWithLifecycle()
     var input by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
 
@@ -95,10 +96,10 @@ fun ChatScreen(vm: MainViewModel) {
                             style = MaterialTheme.typography.titleMedium
                         )
                         Text(
-                            text = if (settings?.aiEnabled == true) {
-                                "Empathische AI-coach (Mistral) — chat alleen naar de AI"
-                            } else {
-                                "Je empathische coach — alles blijft lokaal"
+                            text = when {
+                                onDevice -> "On-device AI-coach — draait lokaal op de NPU/GPU, niets verlaat je toestel"
+                                settings?.aiEnabled == true -> "Empathische AI-coach (Mistral) — alleen chat naar de AI"
+                                else -> "Je empathische coach — alles blijft lokaal"
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant

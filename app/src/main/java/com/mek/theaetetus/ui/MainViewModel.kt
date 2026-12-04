@@ -12,8 +12,13 @@ import com.mek.theaetetus.data.model.AssignmentType
 import com.mek.theaetetus.data.model.ChatMessage
 import com.mek.theaetetus.data.model.SessionLog
 import com.mek.theaetetus.data.model.TestScore
+import android.app.DownloadManager
+import android.content.Context
+import android.net.Uri
+import android.os.Environment
 import com.mek.theaetetus.util.AiCoachClient
 import com.mek.theaetetus.util.CoachEngine
+import com.mek.theaetetus.util.OnDeviceAiClient
 import com.mek.theaetetus.util.SecurePrefs
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -51,22 +56,54 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val chatMessages: StateFlow<List<ChatMessage>> =
         repository.chatMessages().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    private val _onDeviceAiAvailable = kotlinx.coroutines.flow.MutableStateFlow(false)
+    val onDeviceAiAvailable: StateFlow<Boolean> = _onDeviceAiAvailable
+
+    init {
+        refreshOnDeviceAi()
+    }
+
+    fun refreshOnDeviceAi() {
+        viewModelScope.launch {
+            _onDeviceAiAvailable.value = OnDeviceAiClient.isAvailable(getApplication())
+        }
+    }
+
+    fun downloadOnDeviceModel() {
+        val context = getApplication<Application>()
+        val request = DownloadManager.Request(Uri.parse(OnDeviceAiClient.MODEL_URL))
+            .setTitle("Theaetetus on-device model")
+            .setDescription("On-device AI-model (draait lokaal op de NPU/GPU)")
+            .setDestinationInExternalFilesDir(
+                context,
+                Environment.DIRECTORY_DOWNLOADS,
+                OnDeviceAiClient.MODEL_FILE_NAME
+            )
+            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+        val dm = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+        runCatching { dm.enqueue(request) }
+        refreshOnDeviceAi()
+    }
+
     fun sendChat(text: String) {
         viewModelScope.launch {
             repository.insertUserMessage(text)
             val history = repository.chatMessages().first()
-            val reply = if (CoachEngine.isCrisis(text)) {
-                CoachEngine.reply(text, history)
-            } else {
-                val useAi = settings.value?.aiEnabled == true
-                val apiKey = if (useAi) SecurePrefs.getApiKey(getApplication()) else null
-                if (useAi && apiKey != null) {
+            val app = getApplication<Application>()
+            val reply = when {
+                CoachEngine.isCrisis(text) -> CoachEngine.reply(text, history)
+                OnDeviceAiClient.isAvailable(app) ->
+                    runCatching { OnDeviceAiClient.chat(app, history) }
+                        .getOrElse { CoachEngine.reply(text, history) }
+                settings.value?.aiEnabled == true && SecurePrefs.getApiKey(app) != null ->
                     runCatching {
-                        AiCoachClient.chat(apiKey, settings.value?.aiModel ?: "mistral-small-latest", history)
+                        AiCoachClient.chat(
+                            SecurePrefs.getApiKey(app)!!,
+                            settings.value?.aiModel ?: "mistral-small-latest",
+                            history
+                        )
                     }.getOrElse { CoachEngine.reply(text, history) }
-                } else {
-                    CoachEngine.reply(text, history)
-                }
+                else -> CoachEngine.reply(text, history)
             }
             repository.insertCoachMessage(reply)
         }

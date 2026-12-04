@@ -185,6 +185,28 @@ fun MoreScreen(
         }
 
         item {
+            val onDevice by vm.onDeviceAiAvailable.collectAsStateWithLifecycle()
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("On-device AI (NPU/GPU van je toestel)", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = if (onDevice) {
+                            "Model aanwezig — de coach draait volledig lokaal op de chip van je toestel."
+                        } else {
+                            "Nog geen model gedownload. Na download draait de coach volledig offline op de NPU/GPU."
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Button(
+                        onClick = { vm.downloadOnDeviceModel() },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text(if (onDevice) "Model opnieuw downloaden" else "Download on-device model (~1,5 GB)") }
+                }
+            }
+        }
+
+        item {
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Data", style = MaterialTheme.typography.titleMedium)

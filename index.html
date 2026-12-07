@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MEK/ai</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="app-header">
+  <div class="brand">
+    <svg class="mascot" viewBox="0 0 64 64" width="40" height="40" aria-hidden="true">
+      <circle cx="32" cy="32" r="28" fill="#6ea8fe"/>
+      <circle cx="23" cy="27" r="4" fill="#0f1420"/>
+      <circle cx="41" cy="27" r="4" fill="#0f1420"/>
+      <path d="M22 40 Q32 50 42 40" stroke="#0f1420" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    </svg>
+    <h1>MEK/ai</h1>
+  </div>
+  <nav>
+    <button data-tab="gesprek" class="active">Gesprek</button>
+    <button data-tab="opdrachten">Opdrachten</button>
+    <button data-tab="voortgang">Voortgang</button>
+    <button data-tab="reflectie">Reflectie</button>
+    <button data-tab="instellingen">Instellingen</button>
+  </nav>
+</header>
+
+<div id="reminder-banner" class="reminder hidden">💡 Nog geen activiteit vandaag — tijd voor een micro-opdracht of een Socratische vraag?</div>
+
+<div id="onboarding" class="onboarding hidden">
+  <div class="onboard-card">
+    <div id="onboard-step"></div>
+    <div class="onboard-actions">
+      <button id="onboard-skip">Overslaan</button>
+      <button id="onboard-next">Volgende</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<main>
+  <section id="tab-gesprek" class="tab active">
+    <div id="today-card" class="today-card"></div>
+    <div id="chat-log" class="chat-log"></div>
+    <div id="chips" class="chips"></div>
+    <div id="typing" class="typing hidden">MEK/ai denkt na<span class="dots"><span>.</span><span>.</span><span>.</span></span></div>
+    <div class="chat-input">
+      <input id="chat-text" type="text" placeholder="Typ je gedachte... (Enter = versturen)" autocomplete="off">
+      <button id="chat-send">Stuur</button>
+    </div>
+    <p class="hint">MEK/ai stelt doorvragen (Socratische methode). Alles blijft lokaal op dit apparaat.</p>
+  </section>
+
+  <section id="tab-opdrachten" class="tab">
+    <h2>Socratische opdrachten</h2>
+    <div id="exercise-list" class="cards"></div>
+    <h2>Dagelijkse micro-opdrachten</h2>
+    <div class="micro-add">
+      <input id="micro-text" type="text" placeholder="Nieuwe micro-opdracht..." autocomplete="off">
+      <button id="micro-add-btn">Toevoegen</button>
+    </div>
+    <ul id="micro-list" class="cards"></ul>
+  </section>
+
+  <section id="tab-voortgang" class="tab">
+    <h2>Voortgang</h2>
+    <div class="streak-banner">
+      <span class="flame" id="flame">🔥</span>
+      <div>
+        <strong id="stat-streak">0</strong> dagen streak — <span class="chain">niet de keten breken!</span>
+        <span class="best">beste reeks: <strong id="stat-best">0</strong></span>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span id="stat-done">0</span><label>opdrachten afgerond</label></div>
+      <div class="stat"><span id="stat-micro">0</span><label>micro-opdrachten gedaan</label></div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label"><span id="progress-label">0 van 3 opdrachten</span></div>
+      <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+    </div>
+    <h3>Laatste 7 dagen</h3>
+    <div id="week-strip" class="week-strip"></div>
+    <h3>Maand-heatmap</h3>
+    <div id="heatmap" class="heatmap"></div>
+    <div class="legend">
+      <span>minder</span>
+      <span class="cell l0"></span><span class="cell l1"></span><span class="cell l2"></span><span class="cell l3"></span><span class="cell l4"></span>
+      <span>meer</span>
+    </div>
+    <h3>Doelen</h3>
+    <div class="goal-add">
+      <input id="goal-text" type="text" placeholder="Nieuw doel..." autocomplete="off">
+      <button id="goal-add-btn">Toevoegen</button>
+    </div>
+    <ul id="goal-list" class="cards"></ul>
+  </section>
+
+  <section id="tab-reflectie" class="tab">
+    <h2>Reflectie</h2>
+    <p id="reflect-question" class="reflect-question"></p>
+    <button id="reflect-next">Volgende vraag</button>
+    <div class="reflect-answer">
+      <textarea id="reflect-text" rows="4" placeholder="Je antwoord (blijft lokaal)..."></textarea>
+      <button id="reflect-save">Bewaar reflectie</button>
+    </div>
+    <h3>Bewaarde reflecties</h3>
+    <input id="reflect-search" type="text" placeholder="Zoek in reflecties..." autocomplete="off">
+    <ul id="reflect-list"></ul>
+  </section>
+
+  <section id="tab-instellingen" class="tab">
+    <h2>Instellingen</h2>
+    <div class="settings-group">
+      <h3>🧠 AI-model (on-device)</h3>
+      <p class="hint">Het model draait volledig lokaal op je apparaat. Zonder model gebruikt MEK/ai de ingebouwde Socratische regel-engine.</p>
+      <select id="model-select"></select>
+      <p id="model-warning" class="warning hidden"></p>
+      <div class="model-actions">
+        <button id="model-download">Model downloaden</button>
+        <span id="model-status" class="model-status"></span>
+      </div>
+      <div id="model-progress-bar" class="progress-bar"><div id="model-progress" class="progress-fill"></div></div>
+      <div class="settings-row">
+        <label for="ai-temp">Creativiteit (temperature): <span id="ai-temp-label">0.7</span></label>
+        <input id="ai-temp" type="range" min="0" max="1" step="0.1">
+      </div>
+      <details class="advanced">
+        <summary>Geavanceerd</summary>
+        <div class="settings-row">
+          <label for="ai-style">Stijl van doorvragen</label>
+          <select id="ai-style">
+            <option value="kort">Kort & direct</option>
+            <option value="uitgebreid">Uitgebreid & filosofisch</option>
+          </select>
+        </div>
+      </details>
+      <div class="model-actions">
+        <button id="model-delete" class="danger hidden">Model verwijderen</button>
+      </div>
+      <div class="settings-row">
+        <label class="toggle">
+          <input id="cloud-fallback" type="checkbox">
+          Cloud-fallback naar betaalde API (alleen als lokaal model faalt) — <b>data verlaat dan je toestel</b>
+        </label>
+        <select id="cloud-provider">
+          <option value="mistral">Mistral API</option>
+          <option value="openai">OpenAI API</option>
+          <option value="anthropic">Anthropic API</option>
+        </select>
+        <input id="api-key" type="password" placeholder="API-sleutel (wordt lokaal opgeslagen)" autocomplete="off">
+      </div>
+    </div>
+    <div class="settings-group">
+      <h3>🎨 Weergave</h3>
+    <label class="toggle">
+      <input id="set-one-question" type="checkbox" checked>
+      Eén vraag per keer (strikte Socratische modus)
+    </label>
+    <label class="toggle">
+      <input id="theme-toggle" type="checkbox">
+      Licht thema (standaard: donker)
+    </label>
+    <label class="toggle">
+      <input id="set-reminder" type="checkbox" checked>
+      Toon herinnering als ik nog niet actief was vandaag
+    </label>
+    <button id="export-data">Exporteer gegevens (JSON)</button>
+    <label class="import-label">Importeer gegevens (JSON)
+      <input id="import-data" type="file" accept="application/json">
+    </label>
+    </div>
+    <div class="settings-group">
+      <h3>🔒 Privacy</h3>
+      <p>Alle gegevens worden alleen in <code>localStorage</code> van deze browser bewaard. Er is geen account en geen netwerkverbinding nodig.</p>
+      <button id="clear-chat">Gesprek wissen</button>
+      <button id="wipe-data" class="danger">Alle lokale gegevens wissen</button>
+    </div>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

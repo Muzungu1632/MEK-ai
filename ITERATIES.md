@@ -1,0 +1,65 @@
+# MEK/ai — iteratielogboek (20 iteraties)
+
+Elke iteratie: alle velden/knoppen geaudit via `test/audit.js` (headless DOM-stub), verbetering doorgevoerd, audit opnieuw gedraaid tot alles PASS.
+
+## Iteraties 1–10 (eerste reeks)
+| # | Verbetering | Audit |
+|---|-------------|-------|
+| 1 | Baseline-audit alle knoppen/velden; dubbele welkomstboodschap gefixt; dynamische 🔥-flame | 28/28 |
+| 2 | Timestamps in chatbubbels | 29/29 |
+| 3 | Heatmap-legende | 31/31 |
+| 4 | Empty states voor lijsten | 33/33 |
+| 5 | Voortgangsbalk opdrachten (x/3) | 35/35 |
+| 6 | Invoervalidatie (duplicaten, max 120 tekens) | 37/37 |
+| 7 | Reflectievragen niet direct herhaald | 38/38 |
+| 8 | "Gesprek wissen"-knop | 39/39 |
+| 9 | Beste reeks (langste streak) | 40/40 |
+| 10 | Persistentie-test (data overleeft herladen) | 42/42 |
+
+## Iteraties 11–20 (tweede reeks)
+| # | Verbetering | Audit |
+|---|-------------|-------|
+| 11 | Dark/light thema met persistentie | 45/45 |
+| 12 | Onboarding-flow (3 stappen, eerste bezoek) | 48/48 |
+| 13 | Export/import gegevens (JSON backup/restore) | 50/50 |
+| 14 | "Vandaag"-samenvattingskaart (widget-stijl) boven chat | 51/51 |
+| 15 | Dagelijkse herinneringsbanner (web-variant; push in Android) | 53/53 |
+| 16 | Socratic-engine met gespreksdiepte: na 4 rondes samenvattingsvragen | 54/54 |
+| 17 | Weekoverzicht (laatste 7 dagen) naast maand-heatmap | 57/57 |
+| 18 | Zoek/filter in reflecties | 59/59 |
+| 19 | Opdrachten met 3 afvinkbare stappen (x/3) | 62/62 |
+| 20 | Port naar KMP/Android v0.2: alle bovenstaande features in `shared` + Compose-UI (stappen, thema, vandaag-kaart, beste reeks, zoekfilter, engine-diepte) | 62/62 web + KMP-bron gesynchroniseerd |
+
+## Opmerkingen
+- Sandbox heeft geen browser/JDK: web-app geverifieerd via headless audit (62 checks); Android-versie geverifieerd op bron-niveau (brace/structuur), build in Android Studio.
+- Sandbox reset tussen sessies: `mek-ai-android` is in iteratie 20 volledig herbouwd met de v0.2-features.
+
+## Iteraties 21–30 (LLM-integratie, instellingen-UX, visuals — focus)
+| # | Focus | Verbetering | Audit |
+|---|-------|-------------|-------|
+| 21 | LLM-laag | Modelcatalogus (Qwen3.5-4B Q4_K_M default / LFM3-1.7B fallback / regel-engine), Socratic-promptbuilder, router met fallback, modelpicker + download-sim + temperature in Instellingen, typing-indicator | 71/71 |
+| 22 | LLM | Prompt-structuur getest (system eerst, max 8 history, user laatst, temperature in prompt) | 71/71 |
+| 23 | LLM | Router-foutpad: LLM-exceptie → toast + terugval regel-engine | 80/80 |
+| 24 | Instellingen-UX | gegroepeerde secties (🧠 AI-model / 🎨 Weergave / 🔒 Privacy), "Geavanceerd" collapsible met stijl-select | 80/80 |
+| 25 | LLM | Model verwijderen-knop (alleen zichtbaar bij geladen model) | 80/80 |
+| 26 | Visueel | gradient header, mascot "denkt"-animatie tijdens typing, bubble-tails, focus-ring — audit op CSS | 89/89 |
+| 27 | AI-kracht | Stijl van doorvragen (kort/uitgebreid) + temperature → in prompt; geaudit | 89/89 |
+| 28 | Gebruiksgemak | Escape wist invoer, Enter-hint in placeholder, typing-dots | 89/89 |
+| 29 | LLM | Download-foutpad: error-status + toast (gesimuleerd) | 89/89 |
+| 30 | Sync | LLM-laag geport naar KMP `shared` (LlmEngine expect/actual + LlamaCppBridge JNI, modelCatalog, promptbuilder, LlmRouter) + Android SettingsScreen met modelpicker/slider; iOS-actual later | 89/89 web + KMP bron |
+
+## LLM-keuze (herzien: 16 GB is TOTAAL RAM, model deelt geheugen met Android)
+- **Standaard: Qwen3.5-4B-Instruct Q4_K_M (~2,7 GB bestand, ~3,5 GB RAM incl. 4K KV-cache)** — veilig: Android + app + model passen in 16 GB.
+- **Prestatie-optie: Qwen3.5-9B Q4_K_M (~5,7 GB bestand, ~7 GB RAM)** — krap op 16 GB totaal; app toont expliciete geheugenwaarschuwing, context beperkt tot 4K.
+- **Experimenteel: Gemma 4 12B QAT (~8 GB RAM)** — alleen als andere apps dicht zijn.
+- Context (nCtx) staat op 4096 — zat voor Socratische dialogen en houdt KV-cache klein.
+- Engine: llama.cpp (GGUF) via JNI (`LlamaCppBridge`, nCtx=4096); iOS/Metal later.
+- Default `modelId` = `qwen35-4b` in web + KMP; audit incl. geheugenwaarschuwing groen (90/90).
+
+## Cloud off-loading (opt-in, lokaal heeft voorrang)
+- Volgorde in `routeReply`/`LlmRouter`: 1) lokaal on-device model → 2) **alleen als cloud-fallback AAN staat** en API-sleutel aanwezig: betaalde API (Mistral/OpenAI/Anthropic) → 3) ingebouwde regel-engine.
+- Standaard **UIT** (privacy-eis: alles blijft lokaal); inschakelen mét expliciete waarschuwing + toast. API-sleutel wordt lokaal opgeslagen.
+- Web: 96/96 audit PASS (incl. cloud-aan→API-pad, cloud-uit→nooit API). KMP: `CloudLlmClient` expect/actual (Android: HttpURLConnection), router gesynchroniseerd.
+
+## Volgende reeks (31+)
+- Echte model-download in Android (WorkManager), home-widget, push-notificaties, iOS SwiftUI-app, App Store/Play distributie als lege app.

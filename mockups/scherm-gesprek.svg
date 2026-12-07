@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="780" viewBox="0 0 390 780">
+  <rect width="390" height="780" fill="#0f1420"/>
+  <rect width="390" height="86" fill="#1a2233"/>
+  <circle cx="34" cy="32" r="16" fill="#6ea8fe"/>
+  <circle cx="29" cy="28" r="2.5" fill="#0f1420"/>
+  <circle cx="39" cy="28" r="2.5" fill="#0f1420"/>
+  <path d="M27 38 Q34 44 41 38" stroke="#0f1420" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <text x="58" y="38" fill="#6ea8fe" font-family="sans-serif" font-size="20" font-weight="bold">MEK/ai</text>
+  <rect x="10" y="60" width="86" height="24" rx="4" fill="none"/>
+  <text x="16" y="76" fill="#e8ecf4" font-family="sans-serif" font-size="12">Gesprek</text>
+  <line x1="10" y1="84" x2="96" y2="84" stroke="#6ea8fe" stroke-width="2"/>
+  <text x="106" y="76" fill="#9aa7bd" font-family="sans-serif" font-size="12">Opdrachten</text>
+  <text x="196" y="76" fill="#9aa7bd" font-family="sans-serif" font-size="12">Voortgang</text>
+  <text x="276" y="76" fill="#9aa7bd" font-family="sans-serif" font-size="12">Reflectie</text>
+  <rect x="10" y="104" width="300" height="780" fill="#1a2233"/>
+  <rect x="16" y="116" width="250" height="44" rx="14" fill="#26324a"/>
+  <text x="26" y="142" fill="#e8ecf4" font-family="sans-serif" font-size="12">Welkom bij MEK/ai. Waarmee wil je vandaag je denken aanscherpen?</text>
+  <rect x="120" y="172" width="256" height="44" rx="14" fill="#6ea8fe"/>
+  <text x="130" y="198" fill="#0b1020" font-family="sans-serif" font-size="12">Ik denk dat succes gelijk staat aan geluk</text>
+  <rect x="16" y="228" width="270" height="56" rx="14" fill="#26324a"/>
+  <text x="26" y="250" fill="#e8ecf4" font-family="sans-serif" font-size="12">Welke aanname ligt er onder 'succes'</text>
+  <text x="26" y="266" fill="#e8ecf4" font-family="sans-serif" font-size="12">verscholen?</text>
+  <rect x="16" y="560" width="90" height="30" rx="15" fill="#26324a" stroke="#33405c"/>
+  <text x="24" y="579" fill="#e8ecf4" font-family="sans-serif" font-size="10">Ik neem aan dat...</text>
+  <rect x="114" y="560" width="110" height="30" rx="15" fill="#26324a" stroke="#33405c"/>
+  <text x="122" y="579" fill="#e8ecf4" font-family="sans-serif" font-size="10">Waarom wil ik dit?</text>
+  <rect x="16" y="700" width="300" height="40" rx="8" fill="#1a2233" stroke="#33405c"/>
+  <text x="26" y="724" fill="#9aa7bd" font-family="sans-serif" font-size="12">Typ je gedachte...</text>
+  <rect x="322" y="700" width="56" height="40" rx="8" fill="#6ea8fe"/>
+  <text x="334" y="724" fill="#0b1020" font-family="sans-serif" font-size="12" font-weight="bold">Stuur</text>
+</svg>

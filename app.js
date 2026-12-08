@@ -2,11 +2,6 @@ const STORE_KEY = "mekai-data-v1";
 
 const defaultData = () => ({
   chat: [],
-  exercises: [
-    { id: "ex-aanname", icon: "🔍", title: "Onderzoek één aanname", description: "Kies een aanname die je deze week had en test haar met doorvragen.", steps: ["Kies een aanname", "Stel er 3 doorvragen bij", "Vat je conclusie samen"], doneSteps: [] },
-    { id: "ex-vijfwaarom", icon: "🪜", title: "Vijf waarom-vragen", description: "Neem een besluit of mening en stel vijf keer 'waarom?' door.", steps: ["Kies een mening", "Vraag 5x 'waarom?'", "Trek een les"], doneSteps: [] },
-    { id: "ex-tegenvoorbeeld", icon: "⚖️", title: "Zoek het tegenvoorbeeld", description: "Bedenk één geval dat je eigen stelling onderuit haalt.", steps: ["Formuleer je stelling", "Bedenk een tegenvoorbeeld", "Pas je stelling aan"], doneSteps: [] }
-  ],
   micros: [],
   goals: [],
   reflections: [],
@@ -160,6 +155,14 @@ function showToast(text) {
 }
 
 let conversationDepth = 0;
+let lastQuestion = null;
+let lastUserText = null;
+
+const followUpQuestions = [
+  "Je noemde eerder '{p}' — klopt dat nog steeds, of is je blik daarop veranderd?",
+  "In je vorige bericht zei je '{p}'. Welke aanname zit daarin verscholen?",
+  "Even terug naar '{p}': wat zou een scepticus dáárvan zeggen?"
+];
 
 const socraticQuestions = [
   "Kun je dat toelichten — wat bedoel je precies met '{w}'?",
@@ -192,10 +195,22 @@ function extractKeyword(text) {
 function nextSocraticQuestion(userText) {
   const w = extractKeyword(userText);
   conversationDepth++;
-  const pool = conversationDepth >= 4 ? summaryQuestions : socraticQuestions;
-  const q = pool[Math.floor(Math.random() * pool.length)];
+  const useFollowUp = lastUserText && conversationDepth >= 2 && conversationDepth < 4 && Math.random() < 0.5;
+  const pool = useFollowUp ? followUpQuestions : (conversationDepth >= 4 ? summaryQuestions : socraticQuestions);
+  let q;
+  do {
+    q = pool[Math.floor(Math.random() * pool.length)];
+  } while (q === lastQuestion && pool.length > 1);
+  if (useFollowUp) {
+    const p = lastUserText.length > 40 ? lastUserText.slice(0, 40) + "…" : lastUserText;
+    q = q.replace("{p}", p);
+  } else {
+    q = q.replace("{w}", w);
+  }
+  lastQuestion = q;
+  lastUserText = userText;
   if (conversationDepth >= 4) conversationDepth = 0;
-  return q.replace("{w}", w);
+  return q;
 }
 
 function renderChat() {
@@ -252,6 +267,8 @@ function replyWithTyping(userText) {
     typing.classList.add("hidden");
     header.classList.remove("thinking");
     addMsg("ai", routeReply(userText));
+    renderTasks();
+    renderProgress();
   };
   if (typeof window !== "undefined" && window.TEST_FAST) respond();
   else setTimeout(respond, 600);
@@ -266,62 +283,49 @@ function sendChat() {
   replyWithTyping(text);
 }
 
-function exerciseDone(ex) {
-  return ex.doneSteps.length === ex.steps.length;
-}
-
-function renderExercises() {
-  const list = document.getElementById("exercise-list");
-  list.innerHTML = "";
-  data.exercises.forEach(ex => {
-    const done = exerciseDone(ex);
-    const card = document.createElement("div");
-    card.className = "card" + (done ? " done" : "");
-    const icon = document.createElement("span");
-    icon.className = "icon";
-    icon.textContent = done ? "✅" : ex.icon;
-    const body = document.createElement("span");
-    body.className = "grow";
-    const title = document.createElement("strong");
-    title.textContent = ex.title + " (" + ex.doneSteps.length + "/" + ex.steps.length + ")";
-    const desc = document.createElement("small");
-    desc.textContent = ex.description;
-    const stepList = document.createElement("div");
-    stepList.className = "steps";
-    ex.steps.forEach((s, i) => {
-      const row = document.createElement("label");
-      row.className = "step" + (ex.doneSteps.includes(i) ? " done" : "");
-      const cb = document.createElement("input");
-      cb.type = "checkbox";
-      cb.checked = ex.doneSteps.includes(i);
-      cb.onchange = () => {
-        if (cb.checked) ex.doneSteps.push(i); else ex.doneSteps = ex.doneSteps.filter(x => x !== i);
-        if (exerciseDone(ex)) markActivity();
-        save();
-        renderExercises();
-        renderProgress();
-      };
-      const txt = document.createElement("span");
-      txt.textContent = s;
-      row.appendChild(cb);
-      row.appendChild(txt);
-      stepList.appendChild(row);
-    });
-    body.appendChild(title);
-    body.appendChild(desc);
-    body.appendChild(stepList);
-    card.appendChild(icon);
-    card.appendChild(body);
-    list.appendChild(card);
-  });
-}
-
 function renderEmpty(list, text) {
-  if (list.children.length > 0) return;
   const li = document.createElement("li");
   li.className = "empty-state";
   li.textContent = text;
   list.appendChild(li);
+}
+
+const TASKS = [
+  { id: "t-rondes", icon: "💬", text: "Doorloop 4 Socratische rondes in één gesprek", done: () => data.chat.filter(m => m.role === "user").length >= 4 },
+  { id: "t-reflectie", icon: "📝", text: "Bewaar je eerste reflectie", done: () => data.reflections.length > 0 },
+  { id: "t-micro", icon: "✅", text: "Rond één micro-opdracht af", done: () => data.micros.some(m => m.done) },
+  { id: "t-streak", icon: "🔥", text: "Haal een streak van 3 dagen", done: () => streak() >= 3 }
+];
+
+const taskState = {};
+
+function tasksDone() {
+  return TASKS.filter(t => t.done()).length;
+}
+
+function renderTasks() {
+  const list = document.getElementById("task-list");
+  list.innerHTML = "";
+  TASKS.forEach(t => {
+    const done = t.done();
+    if (done && !taskState[t.id]) {
+      taskState[t.id] = true;
+      showToast("✅ Taak automatisch afgevinkt: " + t.text);
+      markActivity();
+    }
+    if (!done) taskState[t.id] = false;
+    const li = document.createElement("li");
+    li.className = "card" + (done ? " done" : "");
+    const icon = document.createElement("span");
+    icon.className = "icon";
+    icon.textContent = done ? "✅" : t.icon;
+    const span = document.createElement("span");
+    span.className = "grow";
+    span.textContent = t.text + (done ? " — afgevinkt door de app" : "");
+    li.appendChild(icon);
+    li.appendChild(span);
+    list.appendChild(li);
+  });
 }
 
 function renderMicros() {
@@ -462,10 +466,10 @@ function renderTodayCard() {
   const card = document.getElementById("today-card");
   card.innerHTML = "";
   const open = data.micros.filter(m => !m.done).length;
-  const doneEx = data.exercises.filter(exerciseDone).length;
+  const doneEx = tasksDone();
   const items = [
     ["🔥 ", streak() + " dagen streak"],
-    ["✅ ", doneEx + " van " + data.exercises.length + " opdrachten"],
+    ["✅ ", doneEx + " van " + TASKS.length + " taken"],
     ["📋 ", open + " micro-opdrachten open"]
   ];
   items.forEach(([icon, label]) => {
@@ -509,11 +513,11 @@ function renderProgress() {
     flame.textContent = s >= 7 ? "🔥" : s >= 3 ? "✨" : "💡";
     flame.style.fontSize = s >= 7 ? "2.4rem" : "2rem";
   }
-  const done = data.exercises.filter(exerciseDone).length;
+  const done = tasksDone();
   document.getElementById("stat-done").textContent = done;
   document.getElementById("stat-micro").textContent = data.micros.filter(m => m.done).length;
-  const total = data.exercises.length || 1;
-  document.getElementById("progress-label").textContent = done + " van " + data.exercises.length + " opdrachten";
+  const total = TASKS.length;
+  document.getElementById("progress-label").textContent = done + " van " + TASKS.length + " taken";
   document.getElementById("progress-fill").style.width = (done / total * 100) + "%";
   renderHeatmap();
 }
@@ -734,7 +738,7 @@ function init() {
         data = imported;
         save();
         renderChat();
-        renderExercises();
+        renderTasks();
         renderMicros();
         renderGoals();
         renderReflect();
@@ -759,7 +763,7 @@ function init() {
       localStorage.removeItem(STORE_KEY);
       data = defaultData();
       renderChat();
-      renderExercises();
+      renderTasks();
       renderMicros();
       renderGoals();
       renderReflect();
@@ -778,7 +782,7 @@ function init() {
   document.getElementById("onboard-skip").onclick = finishOnboarding;
 
   renderChat();
-  renderExercises();
+  renderTasks();
   renderMicros();
   renderGoals();
   renderProgress();

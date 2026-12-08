@@ -28,13 +28,13 @@ import mek.ai.SocraticEngine
 
 sealed class Screen(val route: String, val label: String) {
     object Chat : Screen("chat", "Gesprek")
-    object Exercises : Screen("exercises", "Opdrachten")
+    object Tasks : Screen("taken", "Taken")
     object Progress : Screen("progress", "Voortgang")
     object Reflect : Screen("reflect", "Reflectie")
     object Settings : Screen("settings", "Instellingen")
 }
 
-val bottomScreens = listOf(Screen.Chat, Screen.Exercises, Screen.Progress, Screen.Reflect, Screen.Settings)
+val bottomScreens = listOf(Screen.Chat, Screen.Tasks, Screen.Progress, Screen.Reflect, Screen.Settings)
 
 class AppState(val repository: Repository) {
     val engine = SocraticEngine()
@@ -78,7 +78,7 @@ fun MekAiApp(repository: Repository) {
                 modifier = Modifier.padding(innerPadding)
             ) {
                 composable(Screen.Chat.route) { ChatScreen(state) }
-                composable(Screen.Exercises.route) { ExercisesScreen(state) }
+                composable(Screen.Tasks.route) { TasksScreen(state) }
                 composable(Screen.Progress.route) { ProgressScreen(state) }
                 composable(Screen.Reflect.route) { ReflectionScreen(state) }
                 composable(Screen.Settings.route) { SettingsScreen(state) }

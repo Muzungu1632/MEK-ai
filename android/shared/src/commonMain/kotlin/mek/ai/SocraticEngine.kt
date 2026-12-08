@@ -27,13 +27,34 @@ class SocraticEngine {
     var depth = 0
         private set
 
+    private var lastQuestion: String? = null
+    private var lastUserText: String? = null
+
+    private val followUpQuestions = listOf(
+        "Je noemde eerder '{p}' — klopt dat nog steeds, of is je blik daarop veranderd?",
+        "In je vorige bericht zei je '{p}'. Welke aanname zit daarin verscholen?",
+        "Even terug naar '{p}': wat zou een scepticus dáárvan zeggen?"
+    )
+
     fun opening(): String = openings.random()
 
     fun reply(userText: String): String {
         val keyword = extractKeyword(userText)
         depth++
-        val pool = if (depth >= 4) summaryQuestions else questions
-        val q = pool.random().replace("{w}", keyword)
+        val useFollowUp = lastUserText != null && depth in 2..3 && (0..1).random() == 0
+        val pool = if (useFollowUp) followUpQuestions else if (depth >= 4) summaryQuestions else questions
+        var q: String
+        do {
+            q = pool.random()
+        } while (q == lastQuestion && pool.size > 1)
+        q = if (useFollowUp) {
+            val p = lastUserText!!.take(40)
+            q.replace("{p}", p)
+        } else {
+            q.replace("{w}", keyword)
+        }
+        lastQuestion = q
+        lastUserText = userText
         if (depth >= 4) depth = 0
         return q
     }

@@ -86,12 +86,12 @@ fun ChatScreen(state: AppState) {
 fun TodayCard(state: AppState) {
     val today = state.repository.todayIso()
     val streak = state.repository.streak(state.data, today)
-    val doneEx = state.data.exercises.count { it.done }
+    val doneEx = mek.ai.taskDefs.count { it.done(state.data) }
     val openMicros = state.data.micros.count { !it.done }
     Card(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
         Row(modifier = Modifier.padding(10.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Text("🔥 $streak dagen", style = MaterialTheme.typography.bodyMedium)
-            Text("✅ $doneEx/${state.data.exercises.size} opdrachten", style = MaterialTheme.typography.bodyMedium)
+            Text("✅ $doneEx/${mek.ai.taskDefs.size} taken", style = MaterialTheme.typography.bodyMedium)
             Text("📋 $openMicros open", style = MaterialTheme.typography.bodyMedium)
         }
     }

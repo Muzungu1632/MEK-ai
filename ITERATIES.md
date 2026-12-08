@@ -61,5 +61,10 @@ Elke iteratie: alle velden/knoppen geaudit via `test/audit.js` (headless DOM-stu
 - Standaard **UIT** (privacy-eis: alles blijft lokaal); inschakelen mét expliciete waarschuwing + toast. API-sleutel wordt lokaal opgeslagen.
 - Web: 96/96 audit PASS (incl. cloud-aan→API-pad, cloud-uit→nooit API). KMP: `CloudLlmClient` expect/actual (Android: HttpURLConnection), router gesynchroniseerd.
 
+## Feedback-ronde na live-test (v0.4)
+- **Opdrachten-tab verwijderd** → vervangen door **Taken**: app genereert 4 taken en vinkt ze AUTOMATISCH af zodra ze naar haar mening voldoende zijn uitgevoerd (4 Socratische rondes / eerste reflectie / micro-opdracht af / 3-dagen streak), met toast "✅ afgevinkt door de app".
+- **Chat-flow verbeterd**: geen directe herhaling van een vraag + follow-ups die terugkoppelen naar je vorige bericht ("Je noemde eerder '...').
+- Web audit: 98/98 PASS. KMP: TasksScreen + taskDefs in shared, SocraticEngine met follow-ups.
+
 ## Volgende reeks (31+)
 - Echte model-download in Android (WorkManager), home-widget, push-notificaties, iOS SwiftUI-app, App Store/Play distributie als lege app.

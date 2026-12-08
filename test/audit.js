@@ -35,7 +35,7 @@ function makeEl(tag) {
 }
 
 const ids = {};
-const tabSections = ["gesprek", "opdrachten", "voortgang", "reflectie", "instellingen"].map(t => {
+const tabSections = ["gesprek", "taken", "voortgang", "reflectie", "instellingen"].map(t => {
   const s = makeEl("section");
   s.id = "tab-" + t;
   return s;
@@ -46,7 +46,7 @@ function el(id) {
   return ids[id];
 }
 
-const navButtons = ["gesprek", "opdrachten", "voortgang", "reflectie", "instellingen"].map(tab => {
+const navButtons = ["gesprek", "taken", "voortgang", "reflectie", "instellingen"].map(tab => {
   const b = makeEl("button");
   b.dataset.tab = tab;
   return b;
@@ -83,7 +83,7 @@ function check(name, cond, detail) {
 
 function loadApp() {
   const src = fs.readFileSync("./app.js", "utf8");
-  (0, eval)(src + "\n;globalThis.__app = { buildSocraticPrompt, llm, cloud, routeReply, nextSocraticQuestion, MODEL_CATALOG, get data() { return data; } };");
+  (0, eval)(src + "\n;globalThis.__app = { buildSocraticPrompt, llm, cloud, routeReply, nextSocraticQuestion, MODEL_CATALOG, tasksDone, get data() { return data; } };");
 }
 
 loadApp();
@@ -150,18 +150,19 @@ if (chipCount > 0) {
   check("chip-klik voegt user+ai toe", el("chat-log").children.length === n + 2);
 }
 
-function firstExerciseCard() { return el("exercise-list").children[0]; }
-function stepCheckboxes() {
-  const body = firstExerciseCard().children[1];
-  const stepList = body.children[2];
-  return stepList.children.map(r => r.children[0]);
-}
-check("opdracht: 3 stappen aanwezig", stepCheckboxes().length === 3, stepCheckboxes().length + " stappen");
-stepCheckboxes().forEach(cb => { cb.checked = true; cb.onchange(); });
-const exState = JSON.parse(store["mekai-data-v1"]).exercises[0];
-check("opdracht: alle stappen afvinken = afgerond", exState.doneSteps.length === 3);
-check("opdracht: teller stat-done=1", String(el("stat-done").textContent) === "1", String(el("stat-done").textContent));
-check("progress: label na 1 van 3", el("progress-label").textContent.startsWith("1 van 3"));
+check("taken: 4 taken Declaration", el("task-list").children.length === 4, el("task-list").children.length + " taken");
+check("taken: teller = aantal afgevinkt", String(el("stat-done").textContent) === String(globalThis.__app.tasksDone()), String(el("stat-done").textContent) + " vs " + globalThis.__app.tasksDone());
+check("taken: label x van 4", /\d van 4 taken/.test(el("progress-label").textContent), el("progress-label").textContent);
+
+for (let i = 0; i < 4; i++) { el("chat-text").value = "ronde " + i; el("chat-send").click(); }
+check("taken: 4 rondes -> t-rondes auto-afgevinkt", textOf(el("task-list")).includes("afgevinkt door de app"), textOf(el("task-list")).slice(0, 60));
+check("taken: stat-done nu 1", String(el("stat-done").textContent) === "1", String(el("stat-done").textContent));
+check("chat-flow: geen directe herhaling van vraag", (() => {
+  const qs = [];
+  for (let i = 0; i < 6; i++) qs.push(globalThis.__app.nextSocraticQuestion("onderwerp test"));
+  for (let i = 1; i < qs.length; i++) if (qs[i] === qs[i-1]) return false;
+  return true;
+})());
 
 el("micro-text").value = "";
 el("micro-add-btn").click();
@@ -221,8 +222,8 @@ check("vandaag-kaart aanwezig", el("today-card").children.length === 3, el("toda
 check("week-strip: 7 dagen", el("week-strip").children.length === 7);
 check("week-strip: vandaag gemarkeerd", el("week-strip").children.some(c => c.className.includes("today")));
 check("week-strip: actieve dag groen", el("week-strip").children.some(c => c.className.includes("active")));
-check("progress: label correct", /van 3 opdrachten/.test(el("progress-label").textContent), el("progress-label").textContent);
-check("progress: fill-breedte na 1 afronden", el("progress-fill").style.width === "33.33333333333333%", el("progress-fill").style.width);
+check("progress: label taken", /van 4 taken/.test(el("progress-label").textContent), el("progress-label").textContent);
+check("progress: fill-breedte na taken", el("progress-fill").style.width === "50%", el("progress-fill").style.width);
 
 const toggle = el("set-one-question");
 toggle.checked = false;
@@ -254,7 +255,7 @@ check("persistentie: data overleeft herladen", JSON.stringify(reloaded.chat) ===
 check("persistentie: chat gerenderd na herladen", el("chat-log").children.length === snapshot.chat.length, el("chat-log").children.length + " vs " + snapshot.chat.length);
 
 el("export-data").click();
-check("export genereert geldige JSON", (() => { try { const d = JSON.parse(lastExport); return Array.isArray(d.exercises); } catch (e) { return false; } })(), (lastExport || "").slice(0, 40));
+check("export genereert geldige JSON", (() => { try { const d = JSON.parse(lastExport); return Array.isArray(d.chat); } catch (e) { return false; } })(), (lastExport || "").slice(0, 40));
 
 const importInput = el("import-data");
 const backup = JSON.parse(store["mekai-data-v1"]);
@@ -268,7 +269,7 @@ check("clear-chat wist chat, behoudt rest", el("chat-log").children.length === 1
 
 el("wipe-data").click();
 const afterWipe = store["mekai-data-v1"] ? JSON.parse(store["mekai-data-v1"]) : null;
-check("wipe reset data (leeg/default)", afterWipe === null || (afterWipe.exercises.every(e => !e.done) && afterWipe.micros.length === 0), afterWipe ? "chat=" + afterWipe.chat.length : "leeg");
+check("wipe reset data (leeg/default)", afterWipe === null || afterWipe.micros.length === 0, afterWipe ? "chat=" + afterWipe.chat.length : "leeg");
 check("wipe reset chat", el("chat-log").children.length === 1);
 
 async function finish() {

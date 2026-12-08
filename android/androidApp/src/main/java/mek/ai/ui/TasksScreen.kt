@@ -19,38 +19,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import mek.ai.MicroTask
+import mek.ai.taskDefs
 
 @Composable
-fun ExercisesScreen(state: AppState) {
+fun TasksScreen(state: AppState) {
     val newMicro = remember { mutableStateOf("") }
     Column(modifier = Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Socratische opdrachten", style = MaterialTheme.typography.titleLarge)
+        Text("Taken (de app vinkt automatisch af)", style = MaterialTheme.typography.titleLarge)
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            itemsIndexed(state.data.exercises) { _, ex ->
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("${ex.icon} ${ex.title} (${ex.doneSteps.size}/${ex.steps.size})", style = MaterialTheme.typography.titleMedium)
-                    }
-                    Text(ex.description, style = MaterialTheme.typography.bodySmall)
-                    ex.steps.forEachIndexed { i, step ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Checkbox(
-                                checked = ex.doneSteps.contains(i),
-                                onCheckedChange = { checked ->
-                                    state.update { d ->
-                                        d.copy(exercises = d.exercises.map { e ->
-                                            if (e.id == ex.id) {
-                                                val ds = if (checked) e.doneSteps + i else e.doneSteps - i
-                                                e.copy(doneSteps = ds.distinct())
-                                            } else e
-                                        })
-                                    }
-                                    if (checked && state.data.exercises.first { it.id == ex.id }.done) state.markActivity()
-                                }
-                            )
-                            Text(step)
-                        }
-                    }
+            itemsIndexed(taskDefs) { _, t ->
+                val done = t.done(state.data)
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(if (done) "✅" else t.icon)
+                    Text(t.text + if (done) " — afgevinkt door de app" else "", modifier = Modifier.weight(1f))
                 }
             }
         }
@@ -65,10 +46,7 @@ fun ExercisesScreen(state: AppState) {
             Button(onClick = {
                 val text = newMicro.value.trim()
                 if (text.isEmpty()) return@Button
-                if (state.data.micros.any { it.text.equals(text, ignoreCase = true) }) {
-                    newMicro.value = ""
-                    return@Button
-                }
+                if (state.data.micros.any { it.text.equals(text, ignoreCase = true) }) { newMicro.value = ""; return@Button }
                 newMicro.value = ""
                 state.update { d -> d.copy(micros = d.micros + MicroTask(text)) }
             }) { Text("Toevoegen") }
@@ -79,9 +57,7 @@ fun ExercisesScreen(state: AppState) {
                     Checkbox(
                         checked = micro.done,
                         onCheckedChange = { checked ->
-                            state.update { d ->
-                                d.copy(micros = d.micros.mapIndexed { i, m -> if (i == index) m.copy(done = checked) else m })
-                            }
+                            state.update { d -> d.copy(micros = d.micros.mapIndexed { i, m -> if (i == index) m.copy(done = checked) else m }) }
                             if (checked) state.markActivity()
                         }
                     )

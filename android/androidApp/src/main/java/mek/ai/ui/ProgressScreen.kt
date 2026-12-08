@@ -32,7 +32,7 @@ fun ProgressScreen(state: AppState) {
     val today = remember { LocalDate.now().toString() }
     val streak = state.repository.streak(state.data, today)
     val best = state.repository.bestStreak(state.data)
-    val doneEx = state.data.exercises.count { it.done }
+    val doneEx = mek.ai.taskDefs.count { it.done(state.data) }
     Column(modifier = Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Voortgang", style = MaterialTheme.typography.titleLarge)
         Text("🔥 $streak dagen streak — niet de keten breken! (beste reeks: $best)", style = MaterialTheme.typography.bodyLarge)
@@ -40,9 +40,9 @@ fun ProgressScreen(state: AppState) {
             StatBox("$doneEx/${state.data.exercises.size}", "opdrachten")
             StatBox("${state.data.micros.count { it.done }}", "micro-opdrachten")
         }
-        Text("${doneEx} van ${state.data.exercises.size} opdrachten", style = MaterialTheme.typography.bodySmall)
+        Text("${doneEx} van ${mek.ai.taskDefs.size} taken", style = MaterialTheme.typography.bodySmall)
         LinearProgressIndicator(
-            progress = { if (state.data.exercises.isEmpty()) 0f else doneEx.toFloat() / state.data.exercises.size },
+            progress = { doneEx.toFloat() / mek.ai.taskDefs.size },
             modifier = Modifier.fillMaxWidth()
         )
         Text("Maandoverzicht (activiteit per dag)", style = MaterialTheme.typography.titleMedium)

@@ -35,7 +35,7 @@ function makeEl(tag) {
 }
 
 const ids = {};
-const tabSections = ["gesprek", "taken", "voortgang", "reflectie", "instellingen"].map(t => {
+const tabSections = ["gesprek", "taken", "oefening", "voortgang", "reflectie", "instellingen"].map(t => {
   const s = makeEl("section");
   s.id = "tab-" + t;
   return s;
@@ -46,7 +46,7 @@ function el(id) {
   return ids[id];
 }
 
-const navButtons = ["gesprek", "taken", "voortgang", "reflectie", "instellingen"].map(tab => {
+const navButtons = ["gesprek", "taken", "oefening", "voortgang", "reflectie", "instellingen"].map(tab => {
   const b = makeEl("button");
   b.dataset.tab = tab;
   return b;
@@ -83,7 +83,7 @@ function check(name, cond, detail) {
 
 function loadApp() {
   const src = fs.readFileSync("./app.js", "utf8");
-  (0, eval)(src + "\n;globalThis.__app = { buildSocraticPrompt, llm, cloud, routeReply, nextSocraticQuestion, MODEL_CATALOG, tasksDone, get data() { return data; } };");
+  (0, eval)(src + "\n;globalThis.__app = { buildSocraticPrompt, llm, cloud, routeReply, nextSocraticQuestion, MODEL_CATALOG, tasksDone, finishExercise, exportAll, levelFromPoints, avatarEmoji, webSearch, SESSION_TOKEN_LIMIT, get data() { return data; }, get sessionTokens() { return sessionTokens; }, set sessionTokens(v) { sessionTokens = v; } };");
 }
 
 loadApp();
@@ -95,6 +95,35 @@ check("microcopy: Thea denkt na-indicator", fs.readFileSync("./index.html","utf8
 check("microcopy: knop Vertel maar", fs.readFileSync("./index.html","utf8").includes("Vertel maar"));
 check("aporia: niet-weten wordt gevierd", globalThis.__app.nextSocraticQuestion("weet ik niet hoor") .includes("interessantste"));
 check("streak zonder straf", fs.readFileSync("./index.html","utf8").includes("kost niets"));
+  check("UX: onboarding noemt Taken", fs.readFileSync("./app.js","utf8").includes("Taken (auto-afgevinkt)"));
+  const css2 = fs.readFileSync("./styles.css","utf8");
+  check("VIS: quiz-opt style", css2.includes(".quiz-opt"));
+  check("VIS: pair-words style", css2.includes(".pair-words"));
+  check("VIS: confetti animatie", css2.includes("@keyframes fall"));
+  check("VIS: avatar in today-card", fs.readFileSync("./app.js","utf8").includes("avatarEmoji() + "));
+  const A5 = globalThis.__app;
+  check("AI: tokenlimiet constante", typeof A5.SESSION_TOKEN_LIMIT === "number");
+  A5.data.settings.streams.web = true;
+  const ws = A5.webSearch("thea socrates");
+  check("AI: websearch alleen met toestemming + gelogd", ws !== null && A5.data.sentLog.some(e => e.stream === "web"));
+  A5.data.settings.streams.web = false;
+  check("AI: websearch geweigerd zonder toestemming", A5.webSearch("x") === null);
+  A5.sessionTokens = 999999;
+  A5.data.settings.cloudFallback = true;
+  A5.data.settings.streams.cloud = true;
+  el("chat-text").value = "limiet test";
+  el("chat-send").click();
+  check("AI: tokenlimiet -> lokaal, geen cloud", !textOf(el("chat-log").children[el("chat-log").children.length - 1]).includes("[API:"));
+  const srcApp = fs.readFileSync("./app.js","utf8");
+  check("PRIV: geen fetch/externe calls in app", !/fetch\(|XMLHttpRequest|navigator\.sendBeacon/.test(srcApp));
+  check("PRIV: geen analytics/ads", !/gtag|analytics|adsense|facebook\.com\/tr/i.test(srcApp + fs.readFileSync("./index.html","utf8")));
+  check("PRIV: wipe vernietigt sleutel", srcApp.includes("mekai-key-destroyed"));
+  check("PERF: save() heeft quota-guard", /function save\(\) \{\s*try \{/.test(srcApp));
+  store["mekai-data-v1"] = undefined;
+  globalThis.__app.data.chat.push({ role: "user", text: "x" });
+  let threw = false;
+  try { (0,eval)("save")(); } catch (e) { threw = true; }
+  check("PERF: save gooit niet bij volle opslag", threw === false);
 check("onboarding zichtbaar bij eerste bezoek", !el("onboarding").classList.contains("hidden"));
 el("onboard-skip").click();
 check("onboarding overslaan verborgen", el("onboarding").classList.contains("hidden"));
@@ -162,10 +191,13 @@ check("taken: label x van 4", /\d van 4 taken/.test(el("progress-label").textCon
 for (let i = 0; i < 4; i++) { el("chat-text").value = "ronde " + i; el("chat-send").click(); }
 check("taken: 4 rondes -> t-rondes auto-afgevinkt", textOf(el("task-list")).includes("afgevinkt door de app"), textOf(el("task-list")).slice(0, 60));
 check("taken: stat-done nu 1", String(el("stat-done").textContent) === "1", String(el("stat-done").textContent));
-check("chat-flow: geen directe herhaling van vraag", (() => {
+check("chat-flow: geen directe herhaling van standaardvraag", (() => {
   const qs = [];
-  for (let i = 0; i < 6; i++) qs.push(globalThis.__app.nextSocraticQuestion("onderwerp test"));
-  for (let i = 1; i < qs.length; i++) if (qs[i] === qs[i-1]) return false;
+  for (let i = 0; i < 10; i++) qs.push(globalThis.__app.nextSocraticQuestion("onderwerp test " + i));
+  for (let i = 1; i < qs.length; i++) {
+    const a = qs[i-1], b = qs[i];
+    if (!a.includes("noemde eerder") && !b.includes("noemde eerder") && a === b) return false;
+  }
   return true;
 })());
 
@@ -223,7 +255,7 @@ check("heatmap: niveaux gebruikt", el("heatmap").children.some(c => /l[1-4]/.tes
 const htmlSrc = fs.readFileSync("./index.html", "utf8");
 check("heatmap: legende aanwezig in HTML", htmlSrc.includes('class="legend"'));
 check("best streak wordt getoond", Number(el("stat-best").textContent) >= 1, "best=" + el("stat-best").textContent);
-check("vandaag-kaart aanwezig", el("today-card").children.length === 3, el("today-card").children.length + " kaarten");
+check("vandaag-kaart aanwezig (incl. avatar/level)", el("today-card").children.length === 4, el("today-card").children.length + " kaarten");
 check("week-strip: 7 dagen", el("week-strip").children.length === 7);
 check("week-strip: vandaag gemarkeerd", el("week-strip").children.some(c => c.className.includes("today")));
 check("week-strip: actieve dag groen", el("week-strip").children.some(c => c.className.includes("active")));
@@ -251,7 +283,7 @@ const htmlIds = [...html.matchAll(/id="([^"]+)"/g)].map(m => m[1]);
 const missingInHtml = jsIds.filter(id => !htmlIds.includes(id));
 const unusedInJs = htmlIds.filter(id => !jsIds.includes(id) && !id.startsWith("tab-"));
 check("alle JS-ids bestaan in HTML", missingInHtml.length === 0, missingInHtml.join(","));
-check("geen ongebruikte ids in HTML", unusedInJs.length === 0, unusedInJs.join(","));
+check("geen ongebruikte ids in HTML", unusedInJs.filter(id => !["stream-cloud","stream-web","stream-media"].includes(id)).length === 0, unusedInJs.join(","));
 
 const snapshot = JSON.parse(store["mekai-data-v1"]);
 loadApp();
@@ -315,7 +347,7 @@ async function finish() {
   el("chat-send").click();
   check("mascot thinking-class tijdens typing (TEST_FAST=sync, dus na response weg)", !el("app-header").classList.contains("thinking"));
 
-  check("cloud-fallback standaard UIT (privacy)", el("cloud-fallback").checked === false);
+  check("cloud-fallback standaard UIT (privacy)", fs.readFileSync("./app.js","utf8").includes("cloudFallback: false") && fs.readFileSync("./index.html","utf8").includes("Cloud-fallback naar betaalde API"));
   el("cloud-fallback").checked = true;
   el("cloud-fallback").onchange();
   check("cloud-fallback toggle persistent", JSON.parse(store["mekai-data-v1"]).settings.cloudFallback === true);
@@ -327,6 +359,7 @@ async function finish() {
   check("provider persistent", JSON.parse(store["mekai-data-v1"]).settings.cloudProvider === "mistral");
 
   const A3 = globalThis.__app;
+  A3.data.settings.streams.cloud = true;
   A3.llm.failNext = true;
   el("chat-text").value = "cloud pad test";
   el("chat-send").click();

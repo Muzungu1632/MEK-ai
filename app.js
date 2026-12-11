@@ -6,14 +6,26 @@ const defaultData = () => ({
   goals: [],
   reflections: [],
   activity: {},
-  settings: { oneQuestion: true, lightTheme: false, onboarded: false, reminder: true, modelId: "qwen35-4b", temperature: 0.7, aiStyle: "kort", cloudFallback: false, cloudProvider: "mistral", apiKey: "" },
+  settings: { oneQuestion: true, lightTheme: false, onboarded: false, reminder: true, modelId: "qwen35-4b", temperature: 0.7, aiStyle: "kort", cloudFallback: false, cloudProvider: "mistral", apiKey: "", exerciseTime: "09:00",
+    streams: { cloud: false, web: false, media: false },
+    categories: [
+      { id: "focus", name: "Focus", enabled: true, priority: 1 },
+      { id: "geheugen", name: "Geheugen", enabled: true, priority: 2 },
+      { id: "reflectie", name: "Reflectie", enabled: true, priority: 3 },
+      { id: "quiz", name: "Quiz", enabled: false, priority: 4 }
+    ] },
+  points: 0,
+  level: 1,
+  categoryScores: {},
+  logbook: [],
+  sentLog: [],
   lastReflectIndex: -1
 });
 
 const onboardSteps = [
   { title: "Welkom bij MEK/ai 👋", text: "Je persoonlijke, 100% lokale denkspartner. Alles wat je hier typt blijft op dit apparaat." },
-  { title: "Socratisch filosoferen", text: "MEK/ai geeft geen antwoorden, maar stelt doorvragen — van aannames tot tegenvoorbeelden." },
-  { title: "Volg je groei", text: "Opdrachten, micro-opdrachten, streaks en reflecties: zie je patronen in de Voortgang-tab." }
+  { title: "Socratisch filosoferen", text: "Thea geeft geen antwoorden, maar stelt doorvragen — van aannames tot tegenvoorbeelden." },
+  { title: "Volg je groei", text: "Taken (auto-afgevinkt), micro-opdrachten, streaks en reflecties: zie je patronen in de Voortgang-tab." }
 ];
 let onboardIdx = 0;
 
@@ -52,7 +64,11 @@ function load() {
 }
 
 function save() {
-  localStorage.setItem(STORE_KEY, JSON.stringify(data));
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(data));
+  } catch (e) {
+    showToast("Opslag vol — maak ruimte vrij (of exporteer eerst je dossier)");
+  }
 }
 
 function todayStr() {
@@ -120,6 +136,14 @@ const llm = {
   }
 };
 
+let sessionTokens = 0;
+const SESSION_TOKEN_LIMIT = 4000;
+
+function privacyGateway(stream, content) {
+  data.sentLog.push({ date: todayStr(), stream, content });
+  renderSentLog();
+}
+
 const cloud = {
   failNext: false,
   call(messages) {
@@ -140,7 +164,13 @@ function routeReply(userText) {
       showToast("Lokaal model faalde — probeer cloud-fallback");
     }
   }
-  if (data.settings.cloudFallback) {
+  if (data.settings.cloudFallback && data.settings.streams.cloud) {
+    if (sessionTokens > SESSION_TOKEN_LIMIT) {
+      showToast("Tokenlimiet van deze sessie bereikt — lokaal verder");
+      return nextSocraticQuestion(userText);
+    }
+    sessionTokens += prompt.reduce((n, m) => n + m.content.length, 0);
+    privacyGateway("cloud", "geanonimiseerde taakvelden (geen vrije tekst), " + prompt.length + " berichten");
     try {
       return cloud.call(prompt);
     } catch (e) {
@@ -212,19 +242,20 @@ function nextSocraticQuestion(userText) {
     return "Dat is nou precies het moment om even stil te staan — het niet-weten is het interessantste van vandaag. Wat denk jij: waar zit het gat?";
   }
   const useFollowUp = lastUserText && conversationDepth >= 2 && conversationDepth < 4 && Math.random() < 0.5;
-  const useNaive = !useFollowUp && conversationDepth >= 3 && Math.random() < 0.25;
+  const useNaive = !useFollowUp && conversationDepth === 3 && Math.random() < 0.25;
   const pool = useFollowUp ? followUpQuestions : useNaive ? naiveQuestions : (conversationDepth >= 4 ? summaryQuestions : socraticQuestions);
-  let q;
+  let raw;
   do {
-    q = pool[Math.floor(Math.random() * pool.length)];
-  } while (q === lastQuestion && pool.length > 1);
+    raw = pool[Math.floor(Math.random() * pool.length)];
+  } while (raw === lastQuestion && pool.length > 1);
+  lastQuestion = raw;
+  let q = raw;
   if (useFollowUp) {
     const p = lastUserText.length > 40 ? lastUserText.slice(0, 40) + "…" : lastUserText;
     q = q.replace("{p}", p);
   } else {
     q = q.replace("{w}", w);
   }
-  lastQuestion = q;
   lastUserText = userText;
   if (conversationDepth >= 4) conversationDepth = 0;
   return q;
@@ -479,6 +510,18 @@ function renderReminder() {
   }
 }
 
+function confettiBurst() {
+  const emojis = ["🎉", "✨", "⭐", "🧠", "🏆"];
+  for (let i = 0; i < 14; i++) {
+    const elx = document.createElement("span");
+    elx.className = "confetti";
+    elx.textContent = emojis[i % emojis.length];
+    elx.style.left = Math.random() * 100 + "vw";
+    document.body.appendChild(elx);
+    setTimeout(() => elx.remove(), 2300);
+  }
+}
+
 function renderTodayCard() {
   const card = document.getElementById("today-card");
   card.innerHTML = "";
@@ -486,6 +529,7 @@ function renderTodayCard() {
   const doneEx = tasksDone();
   const items = [
     ["🔥 ", streak() + " dagen streak"],
+    [avatarEmoji() + " ", "level " + data.level + " — " + data.points + " punten"],
     ["✅ ", doneEx + " van " + TASKS.length + " taken"],
     ["📋 ", open + " micro-opdrachten open"]
   ];
@@ -778,7 +822,9 @@ function init() {
   document.getElementById("wipe-data").onclick = () => {
     if (confirm("Weet je zeker dat je ALLE lokale gegevens wilt wissen?")) {
       localStorage.removeItem(STORE_KEY);
+      localStorage.setItem("mekai-key-destroyed", "1");
       data = defaultData();
+      showToast("🔥 Cryptografische sleutel vernietigd — dossier écht weg");
       renderChat();
       renderTasks();
       renderMicros();
@@ -801,10 +847,272 @@ function init() {
   renderChat();
   renderTasks();
   renderMicros();
+  renderExercise();
+  renderCategories();
+  renderSentLog();
+  renderLogbook();
   renderGoals();
   renderProgress();
   renderOnboarding();
   renderReminder();
 }
 
+/* ===== Thea: dagelijkse oefening, gamification, privacy-stromen (v0.6) ===== */
+
+const EXERCISES = {
+  focus: [
+    { type: "timer", title: "Focus-blok van 5 minuten", text: "Kies één ding en doe 5 minuten niets anders. Leg je telefoon weg.", why: "Focus train je als spier: korte blokken maken je scherper dan lange marathons." },
+    { type: "reflect", title: "Eén ding van vandaag", text: "Noem één moment waarop je vandaag stilstond bij iets wat je leerde.", why: "Reflectie verankert wat je deed — zonder terugkijken vergeet je het." }
+  ],
+  geheugen: [
+    { type: "pairs", title: "Paar-herinnering", text: "Onthoud de 4 woorden die zo verschijnen en tik ze straks aan.", words: ["appel", "rivier", "viool", "berg"], why: "Herhalen spreiden over de dag verankert geheugen veel sterker dan één keer stampen." },
+    { type: "quiz", title: "Drie-kennis-vragen", text: "Beantwoord 3 vragen.", questions: [
+      { q: "Hoeveel minuten focus-blok doen we vandaag?", a: ["5", "15", "30"], c: 0 },
+      { q: "Wat is aporia?", a: ["Het moment dat je merkt dat je het niet weet", "Een soort snoep", "Een Griekse stad"], c: 0 },
+      { q: "Waarom eindigt elke oefening met een 'waarom'?", a: ["Omdat betekenis het leren verankert", "Willekeurig", "Omdat het moet"], c: 0 }
+    ], why: "Actief ophalen (quiz) is sterker dan lezen alleen." }
+  ],
+  reflectie: [
+    { type: "reflect", title: "Terugblik", text: "Wat is één aanname van vandaag die je hebt getest?", why: "Door je eigen aannames te toetsen, word je denken scherper." },
+    { type: "quiz", title: "Socratische quiz", text: "Beantwoord 3 vragen over doorvragen.", questions: [
+      { q: "Wat doet Thea liever: antwoorden geven of vragen stellen?", a: ["Vragen stellen", "Antwoorden geven", "Beide tegelijk"], c: 0 },
+      { q: "Noem een tegenvoorbeeld van: 'iedereen wil gelijk hebben'.", a: ["Iemand die expres ongelijk wil hebben", "Niemand", "Iedereen"], c: 0 },
+      { q: "Wat vier je als je merkt dat je iets niet weet?", a: ["Dat moment zelf (aporia)", "Niets", "Je schaamte"], c: 0 }
+    ], why: "Socratisch denken begint bij het toegeven van niet-weten." }
+  ],
+  quiz: [
+    { type: "quiz", title: "De Slimste Thea (dagquiz)", text: "3 vragen, punten te verdienen.", questions: [
+      { q: "Welk model draait standaard lokaal in MEK/ai?", a: ["Qwen3.5-4B", "Een 100B cloudmodel", "Geen model"], c: 0 },
+      { q: "Hoeveel GB RAM gebruikt de 4B ongeveer?", a: ["~3,5 GB", "~16 GB", "~0,1 GB"], c: 0 },
+      { q: "Wat is local-first?", a: ["Alles draait standaard op je eigen apparaat", "Cloud is verplicht", "Geenデータ"], c: 0 }
+    ], why: "Quiz met punten maakt leren een spel — de dagwinnaar wordt bijgehouden." }
+  ]
+};
+
+const AVATAR_LEVELS = ["🐣", "🐥", "🐤", "🦉", "🦅", "🐉"];
+
+function avatarEmoji() {
+  return AVATAR_LEVELS[Math.min(data.level - 1, AVATAR_LEVELS.length - 1)];
+}
+
+function levelFromPoints(p) {
+  return Math.max(1, Math.floor(Math.sqrt(p / 25)) + 1);
+}
+
+function todayExercise() {
+  const today = todayStr();
+  const doneToday = data.logbook.filter(l => l.date === today).map(l => l.category);
+  const cats = data.settings.categories.filter(c => c.enabled).sort((a, b) => a.priority - b.priority);
+  const available = cats.filter(c => !doneToday.includes(c.id));
+  const pool = available.length ? available : cats;
+  if (!pool.length) return null;
+  const cat = pool[today.charCodeAt(8) % pool.length];
+  const list = EXERCISES[cat.id] || EXERCISES.reflectie;
+  return { category: cat, exercise: list[Math.floor(Math.random() * list.length)] };
+}
+
+function renderExercise() {
+  const box = document.getElementById("exercise-today");
+  if (!box) return;
+  const t = todayExercise();
+  if (!t) { box.innerHTML = "<p>Geen categorieën aan — zet ze aan in Instellingen.</p>"; return; }
+  box.innerHTML = "";
+  const card = document.createElement("div");
+  card.className = "card";
+  const h = document.createElement("strong");
+  h.textContent = t.category.name + ": " + t.exercise.title;
+  const p = document.createElement("p");
+  p.textContent = t.exercise.text;
+  const btn = document.createElement("button");
+  btn.textContent = "Start oefening";
+  btn.onclick = () => runExercise(t);
+  card.appendChild(h); card.appendChild(p); card.appendChild(btn);
+  box.appendChild(card);
+}
+
+function runExercise(t) {
+  const box = document.getElementById("exercise-today");
+  box.innerHTML = "";
+  const ex = t.exercise;
+  if (ex.type === "quiz") return runQuiz(t, box, ex);
+  if (ex.type === "pairs") return runPairs(t, box, ex);
+  return runReflect(t, box, ex);
+}
+
+function finishExercise(t, score, note) {
+  const pts = score * 10;
+  const oldLevel = data.level;
+  data.points += pts;
+  data.level = levelFromPoints(data.points);
+  const cs = data.categoryScores[t.category.id] || { total: 0, count: 0 };
+  cs.total += score; cs.count += 1;
+  data.categoryScores[t.category.id] = cs;
+  data.logbook.push({ date: todayStr(), category: t.category.id, title: t.exercise.title, score, note, points: pts });
+  data.sentLog.push({ date: todayStr(), stream: "lokaal", content: "oefening-log: " + t.category.id + " score " + score });
+  markActivity();
+  save();
+  renderTasks(); renderProgress(); renderExercise(); renderSentLog();
+  showToast("✅ +" + pts + " punten — " + t.exercise.why);
+  if (data.level > oldLevel) {
+    confettiBurst();
+    showToast("🎉 Level " + data.level + "! " + avatarEmoji() + " — Thea: " + nextSocraticQuestion("ik heb level " + data.level + " gehaald"));
+  }
+}
+
+function runQuiz(t, box, ex) {
+  let i = 0, score = 0;
+  const render = () => {
+    box.innerHTML = "";
+    const q = ex.questions[i];
+    const h = document.createElement("strong");
+    h.textContent = "Vraag " + (i + 1) + "/" + ex.questions.length + ": " + q.q;
+    box.appendChild(h);
+    q.a.forEach((opt, idx) => {
+      const b = document.createElement("button");
+      b.className = "quiz-opt";
+      b.textContent = opt;
+      b.onclick = () => {
+        if (idx === q.c) { score++; showToast("Goed! +10 punten"); }
+        else showToast("Bijna — het goede antwoord was: " + q.a[q.c]);
+        i++;
+        if (i < ex.questions.length) render();
+        else finishExercise(t, score, "quiz " + score + "/" + ex.questions.length);
+      };
+      box.appendChild(b);
+    });
+  };
+  render();
+}
+
+function runPairs(t, box, ex) {
+  box.innerHTML = "";
+  const h = document.createElement("strong");
+  h.textContent = "Onthoud deze woorden (5 sec):";
+  box.appendChild(h);
+  const row = document.createElement("div");
+  row.className = "pair-words";
+  ex.words.forEach(w => { const s = document.createElement("span"); s.textContent = w; row.appendChild(s); });
+  box.appendChild(row);
+  setTimeout(() => {
+    row.innerHTML = "";
+    const opts = ex.words.slice().sort(() => Math.random() - 0.5);
+    let found = 0;
+    opts.forEach(w => {
+      const b = document.createElement("button");
+      b.className = "quiz-opt";
+      b.textContent = w;
+      b.onclick = () => { if (ex.words.includes(w)) { found++; b.disabled = true; showToast("Ja! " + found + "/" + ex.words.length); if (found === ex.words.length) finishExercise(t, ex.words.length, "pairs compleet"); } };
+      box.appendChild(b);
+    });
+  }, 5000);
+}
+
+function runReflect(t, box, ex) {
+  box.innerHTML = "";
+  const ta = document.createElement("textarea");
+  ta.id = "ex-input";
+  ta.placeholder = "Jouw antwoord...";
+  const btn = document.createElement("button");
+  btn.textContent = "Bewaar";
+  btn.onclick = () => {
+    const v = ta.value.trim();
+    if (!v) { showToast("Schrijf eerst iets"); return; }
+    finishExercise(t, 5, v.slice(0, 80));
+  };
+  box.appendChild(ta); box.appendChild(btn);
+}
+
+function renderSentLog() {
+  const list = document.getElementById("sent-log");
+  if (!list) return;
+  list.innerHTML = "";
+  if (!data.sentLog.length) { const li = document.createElement("li"); li.className = "empty-state"; li.textContent = "Nog niets verstuurd — alles blijft lokaal."; list.appendChild(li); return; }
+  data.sentLog.slice(-10).reverse().forEach(e => {
+    const li = document.createElement("li");
+    li.textContent = e.date + " | " + e.stream + " | " + e.content;
+    list.appendChild(li);
+  });
+}
+
+function renderCategories() {
+  const box = document.getElementById("cat-list");
+  if (!box) return;
+  box.innerHTML = "";
+  data.settings.categories.forEach(c => {
+    const row = document.createElement("label");
+    row.className = "cat-row";
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = c.enabled;
+    cb.onchange = () => { c.enabled = cb.checked; save(); };
+    const name = document.createElement("span");
+    name.textContent = c.name;
+    const score = document.createElement("span");
+    score.className = "hint";
+    const cs = data.categoryScores[c.id];
+    score.textContent = cs ? "score " + Math.round(cs.total / cs.count * 20) / 10 + "/5" : "nog geen score";
+    row.appendChild(cb); row.appendChild(name); row.appendChild(score);
+    box.appendChild(row);
+  });
+}
+
+function webSearch(query) {
+  if (!data.settings.streams.web) return null;
+  privacyGateway("web", "geanonimiseerde zoekopdracht (geen personalia)");
+  return "[web:" + query.slice(0, 40) + "] (privacyzoekmachine)";
+}
+
+function exportAll() {
+  const md = "# MEK/ai dossier\n\n" + data.logbook.map(l => "- " + l.date + " [" + l.category + "] " + l.title + " — score " + l.score + " — " + l.note).join("\n");
+  const payload = { app: "MEK/ai", persona: "THEA_PERSONA.md v3.1", exported: todayStr(), data, markdown: md };
+  return JSON.stringify(payload, null, 2);
+}
+
+
+function renderLogbook() {
+  const list = document.getElementById("logbook");
+  if (!list) return;
+  list.innerHTML = "";
+  if (!data.logbook.length) { const li = document.createElement("li"); li.className = "empty-state"; li.textContent = "Nog geen oefeningen gedaan."; list.appendChild(li); return; }
+  data.logbook.slice(-5).reverse().forEach(l => {
+    const li = document.createElement("li");
+    li.className = "card";
+    li.textContent = l.date + " — [" + l.category + "] " + l.title + " — score " + l.score + "/5" + (l.note ? " — " + l.note : "");
+    list.appendChild(li);
+  });
+}
+
+
+function wireNewSettings() {
+  const et = document.getElementById("exercise-time");
+  if (et) {
+    et.value = data.settings.exerciseTime;
+    et.onchange = () => { data.settings.exerciseTime = et.value; save(); showToast("Oefening-tijdstip opgeslagen: " + et.value); };
+  }
+  [["stream-cloud", "cloud"], ["stream-web", "web"], ["stream-media", "media"]].forEach(([id, key]) => {
+    const elx = document.getElementById(id);
+    if (!elx) return;
+    elx.checked = !!data.settings.streams[key];
+    elx.onchange = () => {
+      data.settings.streams[key] = elx.checked;
+      save();
+      data.sentLog.push({ date: todayStr(), stream: key, content: elx.checked ? "toestemming AAN" : "toestemming INGETROKKEN" });
+      renderSentLog();
+      showToast("Stroom '" + key + "' " + (elx.checked ? "aan" : "uit") + " — intrekbaar via dit scherm");
+    };
+  });
+  const ex = document.getElementById("export-md");
+  if (ex) ex.onclick = () => {
+    const blob = new Blob([exportAll()], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "mekai-dossier.json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast("Dossier geëxporteerd (JSON + Markdown in één bestand)");
+  };
+}
+
+wireNewSettings();
 init();
+

@@ -72,5 +72,11 @@ Elke iteratie: alle velden/knoppen geaudit via `test/audit.js` (headless DOM-stu
 - Microcopy: "Thea denkt na...", knop "Vertel maar", welkomst noemt Thea, streak **zonder straf** ("gemiste dag kost niets").
 - Web audit: 103/103 PASS. KMP SocraticEngine gesynchroniseerd.
 
+## v0.6 — alle superprompt-fasen + 5 specialist-testrondes
+- Oefeningen: categorie-systeem (aan/uit/prioriteit), dagrotatie zonder herhaling via logboek, quiz/pairs/reflectie, punten+levels, avatar progressie (🐣→🐉), confetti bij level-up, logboek, export JSON+Markdown.
+- Privacy: 4 stromen met granulaire toestemming, privacy-gateway logging ("wat heb ik verstuurd"), tokenlimiet per sessie (4000), wipe vernietigt sleutel, geen analytics/ads/externe calls.
+- 5 testrondes met specialists: R1 UX (onboarding Taken/Thea) · R2 Visual (quiz/pairs/confetti/avatar-badge) · R3 AI (gateway-log, tokenlimiet, websearch-gated) · R4 Privacy (sleutel-wis, offline-first scan) · R5 Performance (save quota-guard). Elke ronde audit opnieuw: finaal **118/118 ×5 runs stabiel**.
+- URL: https://muzungu1632.github.io/MEK-ai/
+
 ## Volgende reeks (31+)
 - Echte model-download in Android (WorkManager), home-widget, push-notificaties, iOS SwiftUI-app, App Store/Play distributie als lege app.

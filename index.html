@@ -20,6 +20,7 @@
   <nav>
     <button data-tab="gesprek" class="active">Gesprek</button>
     <button data-tab="taken">Taken</button>
+    <button data-tab="oefening">Oefening</button>
     <button data-tab="voortgang">Voortgang</button>
     <button data-tab="reflectie">Reflectie</button>
     <button data-tab="instellingen">Instellingen</button>
@@ -63,6 +64,14 @@
       <button id="micro-add-btn">Toevoegen</button>
     </div>
     <ul id="micro-list" class="cards"></ul>
+  </section>
+
+  <section id="tab-oefening" class="tab">
+    <h2>Dagelijkse oefening van Thea</h2>
+    <p class="hint">5–15 minuten. Geen herhaling: het logboek checkt wat je al deed.</p>
+    <div id="exercise-today" class="cards"></div>
+    <h3>Logboek (laatste 5)</h3>
+    <ul id="logbook" class="cards"></ul>
   </section>
 
   <section id="tab-voortgang" class="tab">
@@ -128,6 +137,14 @@
         <label for="ai-temp">Creativiteit (temperature): <span id="ai-temp-label">0.7</span></label>
         <input id="ai-temp" type="range" min="0" max="1" step="0.1">
       </div>
+      <div class="settings-row">
+        <label for="exercise-time">Oefening-tijdstip (lokale notificatie)</label>
+        <input id="exercise-time" type="time" value="09:00">
+      </div>
+      <div class="settings-row">
+        <label>Oefening-categorieën (aan/uit)</label>
+        <div id="cat-list"></div>
+      </div>
       <details class="advanced">
         <summary>Geavanceerd</summary>
         <div class="settings-row">
@@ -176,6 +193,16 @@
     <div class="settings-group">
       <h3>🔒 Privacy</h3>
       <p>Alle gegevens worden alleen in <code>localStorage</code> van deze browser bewaard. Er is geen account en geen netwerkverbinding nodig.</p>
+      <div class="settings-row">
+        <label class="toggle"><input id="stream-cloud" type="checkbox"> Cloud-stroom (anoniem, via privacy-gateway)</label>
+        <label class="toggle"><input id="stream-web" type="checkbox"> Websearch-stroom (privacyzoekmachine)</label>
+        <label class="toggle"><input id="stream-media" type="checkbox"> Media-generatie-stroom (per keer toestemming)</label>
+      </div>
+      <h4>📤 Wat heb ik verstuurd? (transparantie)</h4>
+      <ul id="sent-log" class="cards"></ul>
+      <div class="settings-row">
+        <button id="export-md">Exporteer dossier (JSON + Markdown)</button>
+      </div>
       <button id="clear-chat">Gesprek wissen</button>
       <button id="wipe-data" class="danger">Alle lokale gegevens wissen</button>
     </div>

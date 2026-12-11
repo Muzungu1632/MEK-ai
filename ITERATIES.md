@@ -78,5 +78,10 @@ Elke iteratie: alle velden/knoppen geaudit via `test/audit.js` (headless DOM-stu
 - 5 testrondes met specialists: R1 UX (onboarding Taken/Thea) · R2 Visual (quiz/pairs/confetti/avatar-badge) · R3 AI (gateway-log, tokenlimiet, websearch-gated) · R4 Privacy (sleutel-wis, offline-first scan) · R5 Performance (save quota-guard). Elke ronde audit opnieuw: finaal **118/118 ×5 runs stabiel**.
 - URL: https://muzungu1632.github.io/MEK-ai/
 
+## v0.7 — Monument Valley-herontwerp + instellingen-uitleg
+- Volledige visuele transformatie: pastel-gradiënt (perzik/koraal/zeegroen), glazen kaarten met hover-tilt, 3D tab-transities (perspective+rotateX), zwevende geometrische vormen in header, serif-italic titels, pill-nav, 🌀 "draai de wereld"-knop (360° spin).
+- Elke instelling heeft nu een <p class="setting-explain"> met de gevolgen van de keuze.
+- Audit: 128/128 ×3 (incl. MV-design checks).
+
 ## Volgende reeks (31+)
 - Echte model-download in Android (WorkManager), home-widget, push-notificaties, iOS SwiftUI-app, App Store/Play distributie als lege app.

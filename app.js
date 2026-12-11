@@ -1121,5 +1121,14 @@ function wireNewSettings() {
 }
 
 wireNewSettings();
+document.addEventListener("DOMContentLoaded", () => {
+  const rw = document.getElementById("rotate-world");
+  if (rw) rw.onclick = () => {
+    const shell = document.getElementById("app-shell");
+    shell.classList.add("spin");
+    setTimeout(() => shell.classList.remove("spin"), 950);
+  };
+});
+
 init();
 

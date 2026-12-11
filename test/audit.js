@@ -56,7 +56,8 @@ global.document = {
   body: makeEl("body"),
   getElementById: id => el(id),
   querySelectorAll: sel => (sel === "nav button" ? navButtons : sel === ".tab" ? tabSections : []),
-  createElement: tag => makeEl(tag)
+  createElement: tag => makeEl(tag),
+  addEventListener: () => {}
 };
 global.confirm = () => true;
 global.window = global;
@@ -402,6 +403,16 @@ async function finish() {
   el("chat-text").value = "werkt dit na migratie?";
   el("chat-send").click();
   check("MIGRATIE: chat reageert na oude data", el("chat-log").children.length >= 2, el("chat-log").children.length + " berichten");
+
+  const html2 = fs.readFileSync("./index.html","utf8");
+  const css3 = fs.readFileSync("./styles.css","utf8");
+  check("MV: geometrische header-vormen", (html2.match(/class="geo /g) || []).length === 3);
+  check("MV: pastel gradiënt achtergrond", css3.includes("radial-gradient") && css3.includes("--accent-2"));
+  check("MV: tab 3D-transitie", css3.includes("perspective(900px) rotateX"));
+  check("MV: kaart hover-tilt", css3.includes("rotate(-0.4deg)"));
+  check("MV: draai-de-wereld knop", html2.includes("rotate-world") && css3.includes("rotate(360deg)"));
+  check("MV: zwevende geometrie animatie", css3.includes("@keyframes floaty"));
+  check("UX: uitleg per instelling (>=6)", (html2.match(/setting-explain/g) || []).length >= 6, (html2.match(/setting-explain/g) || []).length + "x");
 
   let fail = 0;
   for (const r of results) {

@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<div id="app-shell">
 <header id="app-header">
   <div class="brand">
     <svg class="mascot" viewBox="0 0 64 64" width="40" height="40" aria-hidden="true">
@@ -25,6 +26,7 @@
     <button data-tab="reflectie">Reflectie</button>
     <button data-tab="instellingen">Instellingen</button>
   </nav>
+  <span class="geo geo-1"></span><span class="geo geo-2"></span><span class="geo geo-3"></span>
 </header>
 
 <div id="reminder-banner" class="reminder hidden">💡 Nog geen activiteit vandaag — tijd voor een micro-opdracht of een Socratische vraag?</div>
@@ -41,6 +43,7 @@
 
 <div id="toast" class="toast"></div>
 
+</div>
 <main>
   <section id="tab-gesprek" class="tab active">
     <div id="today-card" class="today-card"></div>
@@ -126,6 +129,7 @@
     <div class="settings-group">
       <h3>🧠 AI-model (on-device)</h3>
       <p class="hint">Het model draait volledig lokaal op je apparaat. Zonder model gebruikt MEK/ai de ingebouwde Socratische regel-engine.</p>
+      <p class="setting-explain">Kies welk AI-model Thea gebruikt. Gevolgen: een groter model denkt scherper maar kost meer geheugen (deelt RAM met Android); de regel-engine kost niets maar denkt niet echt na.</p>
       <select id="model-select"></select>
       <p id="model-warning" class="warning hidden"></p>
       <div class="model-actions">
@@ -135,14 +139,17 @@
       <div id="model-progress-bar" class="progress-bar"><div id="model-progress" class="progress-fill"></div></div>
       <div class="settings-row">
         <label for="ai-temp">Creativiteit (temperature): <span id="ai-temp-label">0.7</span></label>
+        <p class="setting-explain">Gevolg: laag = voorspelbare, precieze antwoorden; hoog = creatiever en verrassender.</p>
         <input id="ai-temp" type="range" min="0" max="1" step="0.1">
       </div>
       <div class="settings-row">
         <label for="exercise-time">Oefening-tijdstip (lokale notificatie)</label>
+        <p class="setting-explain">Gevolg: op dit tijdstip krijg je een lokale melding voor je dagelijkse oefening. Werkt volledig offline.</p>
         <input id="exercise-time" type="time" value="09:00">
       </div>
       <div class="settings-row">
         <label>Oefening-categorieën (aan/uit)</label>
+        <p class="setting-explain">Gevolg: alleen angeschakelde categorieën komen in de dagrotatie; het logboek voorkomt herhaling.</p>
         <div id="cat-list"></div>
       </div>
       <details class="advanced">
@@ -161,8 +168,9 @@
       <div class="settings-row">
         <label class="toggle">
           <input id="cloud-fallback" type="checkbox">
-          Cloud-fallback naar betaalde API (alleen als lokaal model faalt) — <b>data verlaat dan je toestel</b>
+          Cloud-fallback naar betaalde API (alleen als lokaal model faalt)
         </label>
+        <p class="setting-explain">Gevolg: AAN = bij falen van het lokale model gaat je bericht (geanonimiseerd) naar de API — data verlaat dan je toestel. UIT = alles blijft 100% lokaal.</p>
         <select id="cloud-provider">
           <option value="mistral">Mistral API</option>
           <option value="openai">OpenAI API</option>
@@ -195,8 +203,11 @@
       <p>Alle gegevens worden alleen in <code>localStorage</code> van deze browser bewaard. Er is geen account en geen netwerkverbinding nodig.</p>
       <div class="settings-row">
         <label class="toggle"><input id="stream-cloud" type="checkbox"> Cloud-stroom (anoniem, via privacy-gateway)</label>
+        <p class="setting-explain">Gevolg: AAN = bij lokale tekorten mag een geanonimiseerde call uitgaan (gelogd onder "Wat heb ik verstuurd"). Altijd intrekbaar.</p>
         <label class="toggle"><input id="stream-web" type="checkbox"> Websearch-stroom (privacyzoekmachine)</label>
+        <p class="setting-explain">Gevolg: AAN = Thea mag anoniem actuele info opzoeken; personalisatie blijft lokaal.</p>
         <label class="toggle"><input id="stream-media" type="checkbox"> Media-generatie-stroom (per keer toestemming)</label>
+        <p class="setting-explain">Gevolg: AAN = oefeningen mogen afbeeldingen genereren via cloud (per keer gevraagd, kost batterij; cache blijft lokaal).</p>
       </div>
       <h4>📤 Wat heb ik verstuurd? (transparantie)</h4>
       <ul id="sent-log" class="cards"></ul>
@@ -208,6 +219,8 @@
     </div>
   </section>
 </main>
+<button id="rotate-world" title="Draai de wereld (Monument Valley-stijl)" aria-label="Draai de wereld">🌀</button>
+</div>
 
 <script src="app.js"></script>
 </body>

@@ -57,7 +57,14 @@ function load() {
   try {
     const raw = localStorage.getItem(STORE_KEY);
     if (!raw) return defaultData();
-    return Object.assign(defaultData(), JSON.parse(raw));
+    const old = JSON.parse(raw);
+    const fresh = defaultData();
+    const freshSettings = fresh.settings;
+    const merged = Object.assign(fresh, old);
+    merged.settings = Object.assign({}, freshSettings, old.settings || {});
+    merged.settings.streams = Object.assign({ cloud: false, web: false, media: false }, (old.settings || {}).streams || {});
+    if (!Array.isArray(merged.settings.categories)) merged.settings.categories = freshSettings.categories;
+    return merged;
   } catch (e) {
     return defaultData();
   }

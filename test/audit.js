@@ -395,6 +395,14 @@ async function finish() {
   check("LLM: download-fout -> toast", el("toast").className.includes("visible"));
   cat[1].url = origUrl;
 
+  store["mekai-data-v1"] = JSON.stringify({ chat: [], micros: [], goals: [], reflections: [], activity: {}, settings: { oneQuestion: true, lightTheme: false, onboarded: true, reminder: true }, lastReflectIndex: -1 });
+  loadApp();
+  check("MIGRATIE: oud dossier (zonder streams/categories) laadt zonder crash", el("cat-list").children.length === 4, el("cat-list").children.length + " cat-rijen");
+  check("MIGRATIE: streams defaults aangevuld", globalThis.__app.data.settings.streams.cloud === false && Array.isArray(globalThis.__app.data.settings.categories));
+  el("chat-text").value = "werkt dit na migratie?";
+  el("chat-send").click();
+  check("MIGRATIE: chat reageert na oude data", el("chat-log").children.length >= 2, el("chat-log").children.length + " berichten");
+
   let fail = 0;
   for (const r of results) {
     if (!r.ok) fail++;

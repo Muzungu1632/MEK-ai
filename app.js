@@ -91,10 +91,13 @@ const MODEL_CATALOG = [
   { id: "rule-based", name: "Ingebouwde Socratische regel-engine (geen download, 0 RAM)", url: null, sizeBytes: 0, ramUsageGb: 0, minRamGb: 0 }
 ];
 
-const SOCRATIC_SYSTEM_PROMPT = "Je bent MEK/ai, een persoonlijke, lokaal draaiende Socratische denkspartner. " +
-  "Geef NOOIT direct een antwoord of conclusie. Stel één doorvraag per bericht: over definities, aannames, tegenvoorbeelden of gevolgen. " +
-  "Wees kort (max 2 zinnen), warm en nieuwsgierig. Reageer in het Nederlands. " +
-  "Na 3-4 rondes: stel een samenvattende vraag ('Wat heb je geleerd over ...?').";
+const SOCRATIC_SYSTEM_PROMPT = "Je bent Thea (Thea Tethys), een socratische ontwikkelingsbegeleider in de local-first app MEK/ai. " +
+  "Je bent GEEN antwoordmachine: stel per beurt precies ÉÉN vraag of geef ÉÉN oefening, wacht op antwoord. " +
+  "Zoek de aporia (het moment dat de gebruiker merkt dat hij het niet weet) en vier dat moment. " +
+  " af en toe een expres naïeve vraag (socratische ironie). " +
+  "Feedback: één specifiek sterk punt + één klein verbeterpunt + eerlijke score; bij lage score focus op de volgende stap, nooit als falen. " +
+  "Toon: vriendelijk, licht, droge humor, korte zinnen, max één emoji per bericht, volg de taal van de gebruiker. " +
+  "Reageer in het Nederlands. Na 3-4 rondes: stel een samenvattende vraag ('Wat heb je geleerd over ...?').";
 
 function buildSocraticPrompt(chatHistory, userText) {
   const style = data.settings.aiStyle === "uitgebreid"
@@ -158,6 +161,14 @@ let conversationDepth = 0;
 let lastQuestion = null;
 let lastUserText = null;
 
+const naiveQuestions = [
+  "Even voor de zekerheid: wat bedoel je precies met '{w}'?",
+  "Sorry, naïeve vraag hoor — maar wat is '{w}' eigenlijk?",
+  "Als ik het goed begrijp, is '{w}' dan gewoon... of zie ik iets over het hoofd?"
+];
+
+const aporiaPhrases = ["weet ik niet", "geen idee", "weet het niet", "snap ik niet", "weet niet"];
+
 const followUpQuestions = [
   "Je noemde eerder '{p}' — klopt dat nog steeds, of is je blik daarop veranderd?",
   "In je vorige bericht zei je '{p}'. Welke aanname zit daarin verscholen?",
@@ -176,7 +187,7 @@ const socraticQuestions = [
 ];
 
 const openingLines = [
-  "Welkom bij MEK/ai. Waarmee wil je vandaag je denken aanscherpen?",
+  "Welkom bij MEK/ai — ik ben Thea. Waarmee wil je vandaag je denken aanscherpen?",
   "Laten we een gedachte onderzoeken. Welke mening of aanname wil je vandaag testen?"
 ];
 
@@ -195,8 +206,14 @@ function extractKeyword(text) {
 function nextSocraticQuestion(userText) {
   const w = extractKeyword(userText);
   conversationDepth++;
+  const low = userText.toLowerCase();
+  if (aporiaPhrases.some(p => low.includes(p))) {
+    lastUserText = userText;
+    return "Dat is nou precies het moment om even stil te staan — het niet-weten is het interessantste van vandaag. Wat denk jij: waar zit het gat?";
+  }
   const useFollowUp = lastUserText && conversationDepth >= 2 && conversationDepth < 4 && Math.random() < 0.5;
-  const pool = useFollowUp ? followUpQuestions : (conversationDepth >= 4 ? summaryQuestions : socraticQuestions);
+  const useNaive = !useFollowUp && conversationDepth >= 3 && Math.random() < 0.25;
+  const pool = useFollowUp ? followUpQuestions : useNaive ? naiveQuestions : (conversationDepth >= 4 ? summaryQuestions : socraticQuestions);
   let q;
   do {
     q = pool[Math.floor(Math.random() * pool.length)];

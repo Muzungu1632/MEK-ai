@@ -90,6 +90,11 @@ loadApp();
 
 check("init draait zonder fout", true);
 check("welkomstbericht exact 1x", el("chat-log").children.length === 1, "aantal=" + el("chat-log").children.length);
+check("persona: welkomst noemt Thea", textOf(el("chat-log").children[0]).includes("Thea"), textOf(el("chat-log").children[0]).slice(0, 60));
+check("microcopy: Thea denkt na-indicator", fs.readFileSync("./index.html","utf8").includes("Thea denkt na"));
+check("microcopy: knop Vertel maar", fs.readFileSync("./index.html","utf8").includes("Vertel maar"));
+check("aporia: niet-weten wordt gevierd", globalThis.__app.nextSocraticQuestion("weet ik niet hoor") .includes("interessantste"));
+check("streak zonder straf", fs.readFileSync("./index.html","utf8").includes("kost niets"));
 check("onboarding zichtbaar bij eerste bezoek", !el("onboarding").classList.contains("hidden"));
 el("onboard-skip").click();
 check("onboarding overslaan verborgen", el("onboarding").classList.contains("hidden"));
@@ -291,7 +296,7 @@ async function finish() {
 
   const A = globalThis.__app;
   const p = A.buildSocraticPrompt([{ role: "user", text: "hoi" }], "vraag?");
-  check("prompt: system eerst", p[0].role === "system" && p[0].content.includes("Socratische"));
+  check("prompt: system eerst (Thea-persona)", p[0].role === "system" && p[0].content.includes("Thea"));
   check("prompt: user laatst", p[p.length - 1].role === "user" && p[p.length - 1].content === "vraag?");
   check("prompt: temperature in system", p[0].content.includes("temperature=0.3"));
   el("ai-style").value = "uitgebreid";

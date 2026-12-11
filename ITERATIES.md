@@ -66,5 +66,11 @@ Elke iteratie: alle velden/knoppen geaudit via `test/audit.js` (headless DOM-stu
 - **Chat-flow verbeterd**: geen directe herhaling van een vraag + follow-ups die terugkoppelen naar je vorige bericht ("Je noemde eerder '...').
 - Web audit: 98/98 PASS. KMP: TasksScreen + taskDefs in shared, SocraticEngine met follow-ups.
 
+## Thea-persona v3.1 geïntegreerd (v0.5)
+- `THEA_PERSONA.md` in repo root + Android resources; leidend bij conflicten.
+- Persona in system-prompt (web + KMP): één vraag per beurt, aporia vieren, naïeve vragen, feedback (sterk punt + verbeterpunt + score).
+- Microcopy: "Thea denkt na...", knop "Vertel maar", welkomst noemt Thea, streak **zonder straf** ("gemiste dag kost niets").
+- Web audit: 103/103 PASS. KMP SocraticEngine gesynchroniseerd.
+
 ## Volgende reeks (31+)
 - Echte model-download in Android (WorkManager), home-widget, push-notificaties, iOS SwiftUI-app, App Store/Play distributie als lege app.

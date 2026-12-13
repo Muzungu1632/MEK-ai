@@ -63,9 +63,7 @@ const TASKS = [
 ];
 
 const ONBOARD = [
-  { title: "Welkom bij MEK/ai 👋", text: "Ik ben Thea — je 100% lokale Socratische denkspartner. Alles blijft op dit apparaat." },
-  { title: "Eén vraag per keer", text: "Ik stel doorvragen in plaats van antwoorden te geven. Jij ontdekt zelf." },
-  { title: "Oefeningen, taken, streaks", text: "Ik bedenk oefeningen, vink taken af en volg je groei in Voortgang." }
+  { title: "Welkom bij MEK/ai 👋", text: "Ik ben Thea 🦉 — je 100% lokale Socratische denkspartner. Eén klik en we beginnen. Alles blijft op dit apparaat." }
 ];
 
 function defaults() {

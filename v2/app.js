@@ -464,6 +464,7 @@ function confettiBurst() {
 /* ===== Onboarding & reminder ===== */
 function renderOnboarding() {
   const box = $("onboarding");
+  if (!box) return;
   if (data.settings.onboarded) { box.classList.add("hidden"); return; }
   box.classList.remove("hidden");
   const step = ONBOARD[onboardIdx];
@@ -485,10 +486,10 @@ function renderReminder() {
 function safe(fn) { try { fn(); } catch (e) { console.error(e); } }
 function init() {
   safe(() => {
-    $("onboard-skip").onclick = () => { data.settings.onboarded = true; save(); renderOnboarding(); };
-    $("onboard-next").onclick = () => { data.settings.onboarded = true; save(); renderOnboarding(); };
-    $("onboarding").onclick = () => { data.settings.onboarded = true; save(); renderOnboarding(); };
-    window.addEventListener("error", () => { $("onboarding").classList.add("hidden"); });
+    ["onboard-skip", "onboard-next"].forEach(id => {
+      const b = $(id);
+      if (b) b.onclick = () => { data.settings.onboarded = true; save(); renderOnboarding(); };
+    });
   });
   safe(() => {
   document.querySelectorAll("#main-nav button").forEach(btn => {

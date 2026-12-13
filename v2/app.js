@@ -477,7 +477,15 @@ function renderReminder() {
 }
 
 /* ===== wiring ===== */
+function safe(fn) { try { fn(); } catch (e) { console.error(e); } }
 function init() {
+  safe(() => {
+    $("onboard-skip").onclick = () => { data.settings.onboarded = true; save(); renderOnboarding(); };
+    $("onboard-next").onclick = () => { data.settings.onboarded = true; save(); renderOnboarding(); };
+    $("onboarding").onclick = () => { data.settings.onboarded = true; save(); renderOnboarding(); };
+    window.addEventListener("error", () => { $("onboarding").classList.add("hidden"); });
+  });
+  safe(() => {
   document.querySelectorAll("#main-nav button").forEach(btn => {
     btn.onclick = () => {
       document.querySelectorAll("#main-nav button").forEach(b => b.classList.remove("active"));
@@ -632,17 +640,6 @@ function init() {
     toast("🔥 Sleutel vernietigd — dossier écht weg");
   };
 
-  $("onboard-skip").onclick = () => { data.settings.onboarded = true; save(); renderOnboarding(); };
-  $("onboarding").onclick = e => {
-    if (e.target.id === "onboarding") { data.settings.onboarded = true; save(); renderOnboarding(); }
-  };
-  window.addEventListener("error", () => { if (!data.settings.onboarded) renderOnboarding(); });
-  $("onboard-next").onclick = () => {
-    onboardIdx++;
-    if (onboardIdx >= ONBOARD.length) { data.settings.onboarded = true; save(); renderOnboarding(); }
-    else renderOnboarding();
-  };
-
   $("rotate-world").onclick = () => {
     const shell = $("app-shell");
     shell.classList.add("spin");
@@ -650,6 +647,7 @@ function init() {
   };
 
   renderChat(); renderTasks(); renderMicros(); renderExercise(); renderLogbook(); renderVoortgang(); renderReflect(); renderModelStatus(); renderCategories(); renderSentLog(); renderOnboarding(); renderReminder();
+  });
 }
 
 init();

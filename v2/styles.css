@@ -90,8 +90,8 @@ button.hidden,.hidden{display:none}
 #exercise-today textarea{width:100%;min-height:90px;border-radius:14px;padding:10px;border:1px solid rgba(255,255,255,.7);background:var(--panel-2);color:var(--text);margin-bottom:8px;font-family:inherit}
 .confetti{position:fixed;top:-10px;font-size:1.4rem;animation:fall 2.2s linear forwards;z-index:30;pointer-events:none}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg);opacity:0}}
-#onboarding{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,var(--bg-1),var(--bg-4));padding:20px}
-#onboarding .card{max-width:420px;width:100%;text-align:center;animation:tabIn .5s}
+#onboarding{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,var(--bg-1),var(--bg-4));padding:20px;cursor:pointer}
+#onboarding .card{max-width:420px;width:100%;text-align:center;animation:tabIn .5s;cursor:pointer}
 #reminder-banner{position:fixed;top:12px;right:12px;z-index:40;max-width:300px;background:linear-gradient(135deg,var(--accent-2),var(--accent));color:#2b2d42;border-radius:16px;padding:12px 16px;box-shadow:var(--shadow);font-size:.85rem}
 #rotate-world{position:fixed;bottom:18px;right:18px;z-index:25;border-radius:50%;width:52px;height:52px;padding:0;font-size:1.3rem;background:linear-gradient(135deg,var(--bg-3),var(--bg-4))}
 #app-shell{transition:transform .9s cubic-bezier(.22,1,.36,1)}

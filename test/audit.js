@@ -330,6 +330,8 @@ async function finish() {
   const A = globalThis.__app;
   const p = A.buildSocraticPrompt([{ role: "user", text: "hoi" }], "vraag?");
   check("prompt: system eerst (Thea-persona)", p[0].role === "system" && p[0].content.includes("Thea"));
+  check("persona: kalokagathia/eudaimonia in system-prompt", p[0].content.includes("kalokagathia") && p[0].content.includes("eudaimonia"));
+  check("persona: bron in THEA_PERSONA.md", fs.readFileSync("./THEA_PERSONA.md","utf8").includes("kalokagathia") && fs.readFileSync("./THEA_PERSONA.md","utf8").includes("eudaimonia"));
   check("prompt: user laatst", p[p.length - 1].role === "user" && p[p.length - 1].content === "vraag?");
   check("prompt: temperature in system", p[0].content.includes("temperature=0.3"));
   el("ai-style").value = "uitgebreid";

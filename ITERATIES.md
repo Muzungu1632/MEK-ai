@@ -83,5 +83,11 @@ Elke iteratie: alle velden/knoppen geaudit via `test/audit.js` (headless DOM-stu
 - Elke instelling heeft nu een <p class="setting-explain"> met de gevolgen van de keuze.
 - Audit: 128/128 ×3 (incl. MV-design checks).
 
+## v2.5 = nieuwe hoofd-app (v3.0)
+- v2-mockup (Monument Valley-look, geen blokkeer-overlay) is nu de hoofd-app op de root-URL.
+- Oude v1-bestanden als backup: v1-backup/ (hier niet meegecommit; v2 map blijft als referentie).
+- Audit: test/audit-v2.js → 54/54 PASS op de root.
+- Mockup blijft bereikbaar op /v2/ (zelfde code).
+
 ## Volgende reeks (31+)
 - Echte model-download in Android (WorkManager), home-widget, push-notificaties, iOS SwiftUI-app, App Store/Play distributie als lege app.

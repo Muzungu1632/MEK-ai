@@ -15,7 +15,9 @@ const defaultData = () => ({
       { id: "quiz", name: "Quiz", enabled: false, priority: 4 },
       { id: "stoicisme", name: "Stoïcisme", enabled: true, priority: 5 },
       { id: "boeddhisme", name: "Boeddhisme", enabled: true, priority: 6 },
-      { id: "taoisme", name: "Taoïsme", enabled: true, priority: 7 }
+      { id: "taoisme", name: "Taoïsme", enabled: true, priority: 7 },
+      { id: "existentialisme", name: "Existentialisme", enabled: false, priority: 8 },
+      { id: "confucianisme", name: "Confucianisme", enabled: false, priority: 9 }
     ] },
   points: 0,
   level: 1,
@@ -911,6 +913,14 @@ const EXERCISES = {
       { q: "Wat is 'pu' (de onbewerkte blok)?", a: ["De natuurlijke, ongerepte staat", "Een blok beton", "Een berg"], c: 0 }
     ], why: "Het taoïsme zoekt harmonie met de Tao — de loop der dingen." }
   ],
+  existentialisme: [
+    { type: "reflect", title: "Jouw keuze (existentialisme)", text: "Noem één keuze die je vandaag zelf maakte — en waarom jij  daarvoor verantwoordelijk bent.", why: "Sartre: existentie gaat vooraf aan essentie — jij schept jezelf door je keuzes." },
+    { type: "reflect", title: "Sisyphus (Camus)", text: "Waar push jij vandaag een 'steen de berg op'? Kun je je toch gelukkig indenken  daarbij?", why: "Camus: het leven heeft geen ingebouwde zin — die schep je zelf." }
+  ],
+  confucianisme: [
+    { type: "reflect", title: "Klein ritueel (li)", text: "Welk klein gebaar van zorg deed je vandaag voor iemand?", why: "Confucius: ren (menselijkheid) toont zich in kleine, dagelijkse rituelen." },
+    { type: "timer", title: "Dankbaarheid-pauze", text: "Noem 3 minuten lang 3 mensen waarvoor je dankbaar bent.", why: "Li en ren beginnen bij waardering voor de mensen om je heen." }
+  ],
   quiz: [
     { type: "quiz", title: "De Slimste Thea (dagquiz)", text: "3 vragen, punten te verdienen.", questions: [
       { q: "Welk model draait standaard lokaal in MEK/ai?", a: ["Qwen3.5-4B", "Een 100B cloudmodel", "Geen model"], c: 0 },
@@ -930,6 +940,45 @@ function levelFromPoints(p) {
   return Math.max(1, Math.floor(Math.sqrt(p / 25)) + 1);
 }
 
+const WISDOM_STREAMS = {
+  grieken: { name: "Griekse oudheid", quotes: ["'Ken uzelf' — Socrates", "Eudaimonia is het hoogste goed — Aristoteles", "Het niet-weten is wijsheid — Socrates"] },
+  stoicisme: { name: "Stoïcisme", quotes: ["'Wat bij jou ligt, beheers je' — Epictetus", "Amor fati — Marcus Aurelius", "Premeditatio malorum — Seneca"] },
+  boeddhisme: { name: "Boeddhisme", quotes: ["'Verlangen is de wortel van lijden' — Boeddha", "Adem is anker — Boeddha", "Karuna: mededogen — Boeddha"] },
+  taoisme: { name: "Taoïsme", quotes: ["Wu wei: handel zonder forceren — Laozi", "De zachte overwint de harde — Laozi", "Pu: de onbewerkte blok — Laozi"] },
+  existentialisme: { name: "Existentialisme", quotes: ["'Existentie gaat vooraf aan essentie' — Sartre", "'Wij zijn veroordeeld tot vrijheid' — Sartre", "'Men moet zich Sisyphus gelukkig indenken' — Camus"] },
+  confucianisme: { name: "Confucianisme", quotes: ["Ren: menselijkheid — Confucius", "Li: zorg in kleine rituelen — Confucius", "'Ken je plaats en vervul haar' — Confucius"] }
+};
+
+const EXERCISE_FORMS = [
+  { type: "reflect", label: "reflectie", text: (q) => "Denk 2 minuten na over: " + q },
+  { type: "quiz", label: "mini-quiz", text: (q) => "Beantwoord 2 vragen over: " + q },
+  { type: "timer", label: "pauze", text: () => "Neem 3 minuten stilte. Merk op wat er in je opkomt — zonder oordeel." }
+];
+
+function generateExercise() {
+  const today = todayStr();
+  const doneTitles = data.logbook.filter(l => l.date === today).map(l => l.title);
+  const streamKeys = Object.keys(WISDOM_STREAMS).filter(k => {
+    const cat = data.settings.categories.find(c => c.id === k || (k === "grieken" && false));
+    return !cat || cat.enabled;
+  });
+  const sk = streamKeys[Math.floor(Math.random() * streamKeys.length)];
+  const stream = WISDOM_STREAMS[sk];
+  const quotes = stream.quotes.filter(q => !doneTitles.some(t => t.includes(q.slice(0, 20))));
+  const quote = (quotes.length ? quotes : stream.quotes)[Math.floor(Math.random() * (quotes.length ? quotes.length : stream.quotes.length))];
+  const form = EXERCISE_FORMS[Math.floor(Math.random() * EXERCISE_FORMS.length)];
+  return {
+    category: { id: sk, name: stream.name },
+    exercise: {
+      type: form.type === "quiz" ? "reflect" : form.type,
+      title: stream.name + " — " + form.label,
+      text: form.text(quote),
+      why: "Thea koos deze wijsheid uit " + stream.name + ": " + quote,
+      streamQuote: quote
+    }
+  };
+}
+
 function todayExercise() {
   const today = todayStr();
   const doneToday = data.logbook.filter(l => l.date === today).map(l => l.category);
@@ -939,7 +988,23 @@ function todayExercise() {
   if (!pool.length) return null;
   const cat = pool[today.charCodeAt(8) % pool.length];
   const list = EXERCISES[cat.id] || EXERCISES.reflectie;
-  return { category: cat, exercise: list[Math.floor(Math.random() * list.length)] };
+  const base = { category: cat, exercise: list[Math.floor(Math.random() * list.length)] };
+  if (Math.random() < 0.5) return generateExercise();
+  return base;
+}
+
+const MEDIA_TIPS = {
+  grieken: "🎧 Podcast-tip: 'Philosophize This!' (Griekse filosofie)",
+  stoicisme: "🎧 Podcast-tip: 'The Stoic Coffee Break' · 📖 Marcus Aurelius — 'Persoonlijke bespiegelingen'",
+  boeddhisme: "🎧 Podcast-tip: 'The Daily Meditation Podcast' · 📖 Thich Nhat Hanh — 'Het hart van de boeddha'",
+  taoisme: "📖 Laozi — 'Tao Te Ching' (korte hoofdstukken) · 🎧 'Tao of Tau' podcast",
+  existentialisme: "📖 Sartre — 'Het existentialisme is een humanisme' · 🎬 'The Good Place' (serie, speels over ethiek)",
+  confucianisme: "📖 Confucius — 'Analecten' (korte hoofdstukken) · 🎧 'The Partially Examined Life' (Confucius-afleveringen)"
+};
+
+function renderMediaTip(streamId) {
+  const box = document.getElementById("media-tip");
+  if (box) box.textContent = MEDIA_TIPS[streamId] || "";
 }
 
 function renderExercise() {
@@ -959,6 +1024,7 @@ function renderExercise() {
   btn.onclick = () => runExercise(t);
   card.appendChild(h); card.appendChild(p); card.appendChild(btn);
   box.appendChild(card);
+  renderMediaTip(t.category.id);
 }
 
 function runExercise(t) {

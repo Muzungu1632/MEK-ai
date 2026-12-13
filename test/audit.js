@@ -84,7 +84,7 @@ function check(name, cond, detail) {
 
 function loadApp() {
   const src = fs.readFileSync("./app.js", "utf8");
-  (0, eval)(src + "\n;globalThis.__app = { buildSocraticPrompt, llm, cloud, routeReply, nextSocraticQuestion, MODEL_CATALOG, tasksDone, finishExercise, exportAll, levelFromPoints, avatarEmoji, webSearch, SESSION_TOKEN_LIMIT, get data() { return data; }, get sessionTokens() { return sessionTokens; }, set sessionTokens(v) { sessionTokens = v; } };");
+  (0, eval)(src + "\n;globalThis.__app = { buildSocraticPrompt, llm, cloud, routeReply, nextSocraticQuestion, MODEL_CATALOG, tasksDone, finishExercise, exportAll, levelFromPoints, avatarEmoji, webSearch, SESSION_TOKEN_LIMIT, generateExercise, get data() { return data; }, get sessionTokens() { return sessionTokens; }, set sessionTokens(v) { sessionTokens = v; } };");
 }
 
 loadApp();
@@ -335,7 +335,13 @@ async function finish() {
   const persona = fs.readFileSync("./THEA_PERSONA.md","utf8");
   check("persona: stromen boeddhisme/taoïsme/stoïcisme", persona.includes("Boeddhisme") && persona.includes("Taoïsme") && persona.includes("Stoïcisme") && persona.includes("Existentialisme"));
   const appsrc = fs.readFileSync("./app.js","utf8");
-  check("oefeningen aligned: stoïcisme/boeddhisme/taoïsme-oefeningen", appsrc.includes("stoicisme") && appsrc.includes("boeddhisme") && appsrc.includes("taoisme") && appsrc.includes("wu wei"));
+  check("oefeningen aligned: alle stromen", appsrc.includes("stoicisme") && appsrc.includes("boeddhisme") && appsrc.includes("taoisme") && appsrc.includes("existentialisme") && appsrc.includes("confucianisme"));
+  const A6 = globalThis.__app;
+  check("Thea genereert zelf oefening (generateExercise)", typeof A6.generateExercise === "function");
+  const g = A6.generateExercise();
+  check("gegenereerde oefening heeft stroom+wijsheid+vorm", !!g.category.name && !!g.exercise.why && !!g.exercise.streamQuote, g.exercise.title);
+  check("media-tips per stroom", appsrc.includes("MEDIA_TIPS") && appsrc.includes("Philosophize This"));
+  check("media-tip element in HTML", fs.readFileSync("./index.html","utf8").includes('id="media-tip"'));
   check("prompt: user laatst", p[p.length - 1].role === "user" && p[p.length - 1].content === "vraag?");
   check("prompt: temperature in system", p[0].content.includes("temperature=0.3"));
   el("ai-style").value = "uitgebreid";
@@ -404,7 +410,7 @@ async function finish() {
 
   store["mekai-data-v1"] = JSON.stringify({ chat: [], micros: [], goals: [], reflections: [], activity: {}, settings: { oneQuestion: true, lightTheme: false, onboarded: true, reminder: true }, lastReflectIndex: -1 });
   loadApp();
-  check("MIGRATIE: oud dossier (zonder streams/categories) laadt zonder crash", el("cat-list").children.length === 7, el("cat-list").children.length + " cat-rijen");
+  check("MIGRATIE: oud dossier (zonder streams/categories) laadt zonder crash", el("cat-list").children.length === 9, el("cat-list").children.length + " cat-rijen");
   check("MIGRATIE: streams defaults aangevuld", globalThis.__app.data.settings.streams.cloud === false && Array.isArray(globalThis.__app.data.settings.categories));
   el("chat-text").value = "werkt dit na migratie?";
   el("chat-send").click();

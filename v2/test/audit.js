@@ -71,6 +71,7 @@ check("welkomstbericht Thea", textOf(el("chat-log").children[0]).includes("Thea"
 check("onboarding zichtbaar", !el("onboarding").classList.contains("hidden"));
 el("onboard-skip").click();
 check("onboarding skip -> verborgen + persistent", el("onboarding").classList.contains("hidden") && JSON.parse(store["mekai-v2"]).settings.onboarded === true);
+  check("plain-link fallback ?enter=1 in HTML", fs.readFileSync(path.join(ROOT, "index.html"), "utf8").includes('href="?enter=1"'));
 
 navButtons.forEach((b, i) => { b.click(); check("tab '" + b.dataset.tab + "' active", tabSections[i].classList.contains("active") && b.classList.contains("active")); });
 

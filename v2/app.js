@@ -91,6 +91,11 @@ function defaults() {
 
 function load() {
   try {
+    if (typeof location !== "undefined" && location.search.includes("enter=1")) {
+      const d0 = defaults();
+      d0.settings.onboarded = true;
+      return d0;
+    }
     const raw = localStorage.getItem(STORE_KEY);
     if (!raw) return defaults();
     const old = JSON.parse(raw);

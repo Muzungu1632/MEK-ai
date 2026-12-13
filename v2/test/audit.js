@@ -48,6 +48,7 @@ global.document = {
 global.confirm = () => true;
 global.window = global;
 global.TEST_FAST = true;
+global.addEventListener = () => {};
 global.Blob = class { constructor(p) { this.parts = p; } };
 global.URL = { createObjectURL: () => "blob:x", revokeObjectURL: () => {} };
 global.alert = () => {};

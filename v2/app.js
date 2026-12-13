@@ -635,6 +635,10 @@ function init() {
   };
 
   $("onboard-skip").onclick = () => { data.settings.onboarded = true; save(); renderOnboarding(); };
+  $("onboarding").onclick = e => {
+    if (e.target.id === "onboarding") { data.settings.onboarded = true; save(); renderOnboarding(); }
+  };
+  window.addEventListener("error", () => { if (!data.settings.onboarded) renderOnboarding(); });
   $("onboard-next").onclick = () => {
     onboardIdx++;
     if (onboardIdx >= ONBOARD.length) { data.settings.onboarded = true; save(); renderOnboarding(); }

@@ -332,6 +332,10 @@ async function finish() {
   check("prompt: system eerst (Thea-persona)", p[0].role === "system" && p[0].content.includes("Thea"));
   check("persona: kalokagathia/eudaimonia in system-prompt", p[0].content.includes("kalokagathia") && p[0].content.includes("eudaimonia"));
   check("persona: bron in THEA_PERSONA.md", fs.readFileSync("./THEA_PERSONA.md","utf8").includes("kalokagathia") && fs.readFileSync("./THEA_PERSONA.md","utf8").includes("eudaimonia"));
+  const persona = fs.readFileSync("./THEA_PERSONA.md","utf8");
+  check("persona: stromen boeddhisme/taoïsme/stoïcisme", persona.includes("Boeddhisme") && persona.includes("Taoïsme") && persona.includes("Stoïcisme") && persona.includes("Existentialisme"));
+  const appsrc = fs.readFileSync("./app.js","utf8");
+  check("oefeningen aligned: stoïcisme/boeddhisme/taoïsme-oefeningen", appsrc.includes("stoicisme") && appsrc.includes("boeddhisme") && appsrc.includes("taoisme") && appsrc.includes("wu wei"));
   check("prompt: user laatst", p[p.length - 1].role === "user" && p[p.length - 1].content === "vraag?");
   check("prompt: temperature in system", p[0].content.includes("temperature=0.3"));
   el("ai-style").value = "uitgebreid";
@@ -400,7 +404,7 @@ async function finish() {
 
   store["mekai-data-v1"] = JSON.stringify({ chat: [], micros: [], goals: [], reflections: [], activity: {}, settings: { oneQuestion: true, lightTheme: false, onboarded: true, reminder: true }, lastReflectIndex: -1 });
   loadApp();
-  check("MIGRATIE: oud dossier (zonder streams/categories) laadt zonder crash", el("cat-list").children.length === 4, el("cat-list").children.length + " cat-rijen");
+  check("MIGRATIE: oud dossier (zonder streams/categories) laadt zonder crash", el("cat-list").children.length === 7, el("cat-list").children.length + " cat-rijen");
   check("MIGRATIE: streams defaults aangevuld", globalThis.__app.data.settings.streams.cloud === false && Array.isArray(globalThis.__app.data.settings.categories));
   el("chat-text").value = "werkt dit na migratie?";
   el("chat-send").click();

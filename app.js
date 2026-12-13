@@ -12,7 +12,10 @@ const defaultData = () => ({
       { id: "focus", name: "Focus", enabled: true, priority: 1 },
       { id: "geheugen", name: "Geheugen", enabled: true, priority: 2 },
       { id: "reflectie", name: "Reflectie", enabled: true, priority: 3 },
-      { id: "quiz", name: "Quiz", enabled: false, priority: 4 }
+      { id: "quiz", name: "Quiz", enabled: false, priority: 4 },
+      { id: "stoicisme", name: "Stoïcisme", enabled: true, priority: 5 },
+      { id: "boeddhisme", name: "Boeddhisme", enabled: true, priority: 6 },
+      { id: "taoisme", name: "Taoïsme", enabled: true, priority: 7 }
     ] },
   points: 0,
   level: 1,
@@ -887,6 +890,26 @@ const EXERCISES = {
       { q: "Noem een tegenvoorbeeld van: 'iedereen wil gelijk hebben'.", a: ["Iemand die expres ongelijk wil hebben", "Niemand", "Iedereen"], c: 0 },
       { q: "Wat vier je als je merkt dat je iets niet weet?", a: ["Dat moment zelf (aporia)", "Niets", "Je schaamte"], c: 0 }
     ], why: "Socratisch denken begint bij het toegeven van niet-weten." }
+  ],
+  stoicisme: [
+    { type: "reflect", title: "Wat ligt bij mij? (stoïcijn)", text: "Noem één ding van vandaag dat WEL bij jou lag en één dat NIET bij jou lag.", why: "Epictetus: geluk zit in het onderscheid tussen wat je beheerst en wat niet." },
+    { type: "quiz", title: "Stoïcijnse quiz", text: "3 vragen over de stoa.", questions: [
+      { q: "Wie schreef 'Brieven aan Lucilius'?", a: ["Seneca", "Boeddha", "Laozi"], c: 0 },
+      { q: "Wat is 'amor fati'?", a: ["Liefde voor het lot — accepteren wat gebeurt", "Haat voor het lot", "Niets voelen"], c: 0 },
+      { q: "Wat is premeditatio malorum?", a: ["Denk het slechtste vooruit om erop voorbereid te zijn", "Nooit denken", "Alleen het beste verwachten"], c: 0 }
+    ], why: "De stoïcijnen trainden angst door het slechtste te dénken." }
+  ],
+  boeddhisme: [
+    { type: "timer", title: "Adem-pauze (3 min)", text: "Zit rechtop, volg 3 minuten alleen je adem. Merk op zonder te oordelen.", why: "Mindfulness is de kern van het boeddhisme: waarnemen zonder реагeren." },
+    { type: "reflect", title: "Welk verlangen?", text: "Welk verlangen speelde vandaag het meest? Wat gebeurt er als je het loslaat?", why: "Volgens Boeddha leidt gehechtheid aan verlangen tot lijden (dukkha)." }
+  ],
+  taoisme: [
+    { type: "reflect", title: "Wu wei", text: "Waar forceerde je vandaag iets? Wat zou 'meebewegen' hebben opgeleverd?", why: "Laozi: wu wei — handelen zonder forceren, als water." },
+    { type: "quiz", title: "Taoïstische quiz", text: "3 vragen over het Taoïsme.", questions: [
+      { q: "Wie schreef de Tao Te Ching?", a: ["Laozi", "Confucius", "Socrates"], c: 0 },
+      { q: "Wat betekent wu wei?", a: ["Handelen zonder forceren", "Hard werken", "Niets doen"], c: 0 },
+      { q: "Wat is 'pu' (de onbewerkte blok)?", a: ["De natuurlijke, ongerepte staat", "Een blok beton", "Een berg"], c: 0 }
+    ], why: "Het taoïsme zoekt harmonie met de Tao — de loop der dingen." }
   ],
   quiz: [
     { type: "quiz", title: "De Slimste Thea (dagquiz)", text: "3 vragen, punten te verdienen.", questions: [

@@ -1,0 +1,3 @@
+<resources>
+    <style name="Theme.MekAi" parent="android:Theme.Material.NoActionBar" />
+</resources>

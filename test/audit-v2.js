@@ -59,8 +59,8 @@ function check(name, cond, detail) { results.push({ name, ok: !!cond, detail: de
 function textOf(e) { return (e.textContent || "") + e.children.map(textOf).join(""); }
 
 function loadApp() {
-  const src = fs.readFileSync(path.join(ROOT, "app.js"), "utf8");
-  (0, eval)(src + "\n;globalThis.__app = { routeReply, socraticReply, generateExercise, exportAll, finishExercise, streakOf, TASKS, llm, get data() { return data; }, set data(v) { data = v; }, get sessionTokens() { return sessionTokens; }, set sessionTokens(v) { sessionTokens = v; } };");
+  const src = fs.readFileSync(path.join(ROOT, "app.js"), "utf8") + "\n" + fs.readFileSync(path.join(ROOT, "games.js"), "utf8");
+  (0, eval)(src + "\n;globalThis.__app = { routeReply, socraticReply, generateExercise, exportAll, finishExercise, streakOf, TASKS, llm, GAMES, get data() { return data; }, set data(v) { data = v; }, get sessionTokens() { return sessionTokens; }, set sessionTokens(v) { sessionTokens = v; } };");
 }
 
 loadApp();
@@ -70,6 +70,13 @@ check("init zonder fout", true);
 check("welkomstbericht Thea", textOf(el("chat-log").children[0]).includes("Thea"));
 check("GEEN blokkeer-overlay meer in HTML", !fs.readFileSync(path.join(ROOT, "index.html"), "utf8").includes('id="onboarding"'));
   check("geen ?v= cache-bust meer", !fs.readFileSync(path.join(ROOT, "index.html"), "utf8").includes("?v="));
+  check("10 spellen in picker", el("game-picker").children.length === 10, el("game-picker").children.length + " spellen");
+  check("games.js geladen in HTML", fs.readFileSync(path.join(ROOT, "index.html"), "utf8").includes('src="games.js"'));
+  const gs = fs.readFileSync(path.join(ROOT, "games.js"), "utf8");
+  check("alle 10 game-functies", ["gameMemory","gameReaction","gameStroop","gameSimon","gameAnagram","gameMaze","gameStacker","gameTiming","gameQuiz","gameBreath"].every(f => gs.includes("function " + f)));
+  check("canvas-guards (getContext)", (gs.split("getContext &&").length - 1) >= 2);
+  check("game CSS", fs.readFileSync(path.join(ROOT, "styles.css"), "utf8").includes(".mem-grid") && fs.readFileSync(path.join(ROOT, "styles.css"), "utf8").includes(".breath-circle"));
+  check("GAMES = 10", A.GAMES.length === 10);
 
 navButtons.forEach((b, i) => { b.click(); check("tab '" + b.dataset.tab + "' active", tabSections[i].classList.contains("active") && b.classList.contains("active")); });
 

@@ -97,3 +97,24 @@ button.hidden,.hidden{display:none}
 #app-shell{transition:transform .9s cubic-bezier(.22,1,.36,1)}
 #app-shell.spin{transform:rotate(360deg) scale(.96)}
 @media(max-width:560px){header h1{font-size:1.4rem}}
+
+/* games */
+.game-card{display:flex;flex-direction:column;gap:6px}
+.game-area{min-height:200px}
+.game-canvas{border-radius:14px;max-width:100%;display:block;margin:0 auto}
+.mem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:340px;margin:0 auto}
+.mem-card{font-size:1.5rem;aspect-ratio:1;border-radius:12px;padding:0}
+.reaction-box{height:160px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-weight:700;background:var(--panel-2);cursor:pointer;transition:background .15s}
+.reaction-box.green{background:var(--good);color:#fff}
+.stroop-word{font-size:2.4rem;font-weight:800;text-align:center;margin:18px 0;letter-spacing:2px}
+.stroop-opts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.simon-grid{display:grid;grid-template-columns:repeat(2,90px);gap:10px;justify-content:center;margin:14px 0}
+.simon-pad{height:90px;border-radius:16px;opacity:.55;transition:all .15s;box-shadow:none}
+.simon-pad.lit{opacity:1;transform:scale(1.06)}
+.anagram-word{font-size:1.8rem;font-weight:700;text-align:center;letter-spacing:6px;margin:12px 0}
+.maze-ctrl{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.timing-track{position:relative;height:26px;background:var(--panel-2);border-radius:999px;margin:16px 0}
+.timing-zone{position:absolute;top:0;bottom:0;background:var(--good);border-radius:999px;opacity:.7}
+.timing-marker{position:absolute;top:-4px;width:6px;height:34px;background:var(--accent);border-radius:3px}
+.breath-circle{width:110px;height:110px;border-radius:50%;margin:16px auto;background:radial-gradient(circle,var(--accent-2),var(--accent));transition:transform 3.5s ease-in-out}
+.breath-circle.big{transform:scale(1.45)}

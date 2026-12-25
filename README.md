@@ -24,7 +24,7 @@ Mistral API (of lokaal klein model voor eenvoudige taken)
 
 > Een fijne, aanvoelende persoonlijke AI-assistent. Europees ontwikkeld, privacy-bewust, met een unieke bediening via de M5Dial en je telefoon. Je data blijft van jou.
 
-## Kerkeninteracties
+## Kerninteracties
 
 1. **Het ochtendritueel**: om 09:00 zoemt de Dial zacht. Draai, druk, ochtendoefening klaar.
 2. **De dagquiz**: Theaetetus stelt quizvragen (De Slimste Mens-stijl); antwoord op de Dial (encoder-klik per optie) of op de telefoon. Scores lopen synchroon door.

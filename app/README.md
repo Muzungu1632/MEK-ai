@@ -1,23 +1,16 @@
-# MEK-ai app (beta 1.0)
+# MEK-ai app (beta 1.1)
 
-Eerste werkende beta van de app-logica en bedieningslaag.
+## Nieuw in beta 1.1 (WebSocket + De Dialoog)
+- `src/logic/wsserver.js`: minimale RFC6455 WebSocket-server zonder externe pakketten (handshake, frames, ping/pong).
+- `src/logic/dialoog.js`: server-zijde sessie-state machine: vraag -> draai/bevestig-events -> aarzel-meting uit event-timing -> feedback + score + adaptieve volgende vraag.
+- `test/integration.mjs`: end-to-end over een echte WS-verbinding (Node WebSocket client): vraag, aarzel-meting, feedback, klar-afhandeling, rfid, ongeldige events.
+- `test/walkthrough.mjs`: loopt elke knop en elke scène van de app door (10 secties).
 
-## Wat erin zit
-- **Kernlogica** (`src/logic/`, toetsbaar, geen UI-afhankelijkheden):
-  - quiz.js: Dialoog van de Dag, stil scoren, opbouwend
-  - hesitation.js: aarzel-meter met baseline-kalibratie
-  - difficulty.js: stille adaptieve moeilijkheid
-  - wordfields.js: Woord-velden en weekgedicht
-  - privacy.js: lokaal eerst, API standaard uit, wisrecht
-  - streak.js: Het Vuur, vriendelijk, datum-contiguous
-  - dialinput.js: grammatica (kort/lang/shift)
-  - protocol.js: Dial-telefoon events v0.1
-  - session.js: dagflow van Ontwaking tot Dichtknop
-  - letterwheel.js / paradoxpad.js: Dichtknop en Paradoxen-pad
-- **Tests**: `node --test test/run-tests.mjs` · 29 tests, 10 iteraties, alles groen.
-- **Firmware**: `firmware/controls/controls.ino`: besturingslaag (kort/lang/shift), JSON-events over serieel; WebSocket-transport is de volgende stap.
+## Teststatus
+`node --test test/run-tests.mjs test/integration.mjs test/walkthrough.mjs` = 32 tests. 10 achtereenvolgende ronden gedraaid: 10 x 32/32 pass, 0 fail.
 
-## Gerapporteerde bugs uit de iteraties (gefixt)
-1. Te korte historie gaf onterecht moeilijkheid "omhoog" (nu: niets veranderen).
-2. wisAlles bevatte een typefout en crashte (opslag.avondWoorden).
-3. Het Vuur telde door over een ontbrekende dag (nu: datum-contiguïteit).
+## Gevonden en gefixt in deze iteratie
+- Server hield event-loop vast (sockets werden niet gedestroyd) -> sluit()-helper.
+- rfid werd geweigerd ná sessie-aftexprong -> rfid-afhandeling verplaatst vóór de klaar-check.
+- draai-eventsWWGaven ongenummerde status-berichten die de test-wachtrij vervuilden -> alle retourwaarden zijn nu events.
+- Test-wachtrij matcht nu op type én payload-predicaat.

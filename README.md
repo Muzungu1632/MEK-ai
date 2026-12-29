@@ -1,41 +1,43 @@
-# MEK/ai
+# MEK-ai
 
-Persoonlijke, lokaal-first app voor socratisch filosoferen en het volgen van je persoonlijke ontwikkeling. Android/iOS-doel; dit is het werkende web-prototype.
+**Persoonlijke AI met gevoel.** Europees ontwikkeld, privacy-bewust, bedienbaar via de [M5Dial](https://shop.m5stack.com/products/m5stack-dial-v1-1) en je telefoon.
 
-## Principes
-- Alles blijft lokaal (`localStorage`); geen account, geen cloud, geen netwerk.
-- Socratic methode: MEK/ai stelt doorvragen in plaats van antwoorden te geven.
-- Distribueerbaar als "lege app": profielen/opdrachten zijn configureerbaar, data is van de gebruiker.
+## Concept
 
-## Schermen
-1. Gesprek — chat met doorvraag-engine, mascot, suggestie-chips
-2. Opdrachten — socratische opdrachten (kaarten met iconen) + micro-opdrachten
-3. Voortgang — streak-banner (🔥), tellers, GitHub-style maand-heatmap, doelen
-4. Reflectie — reflectievragen + lokaal logboek
-5. Instellingen — o.a. "één vraag per keer", alle data wissen
+MEK-ai is een persoonlijke AI-assistent met een unieke dubbele bediening:
 
-## Starten
-Open `index.html` in een browser, of serveer lokaal:
+- **M5Dial v1.1** (ESP32-S3): het fysieke, altijd-aan bedieningsapparaat op je bureau. Draaien = context, drukken = actie. Buzzer-herinneringen, RFID-sessiechip, korte status op het 1,28" ronde scherm.
+- **Telefoon als rekenstation**: PWA (iOS + Android compatibel). Draait de AI lokaal of verbindt met Europese aanbieders (Mistral API). Beheert kennis, scores en het persoonlijke traject.
+- **AI-laag**: Theaetetus-persoonlijkheid: socratische gespreksvoering, quizgeneratie uit het persoonlijke dossier, opbouwende feedback.
+
+## Architectuur (voorstel)
 
 ```
-python3 -m http.server 8000
+M5Dial (PlatformIO/Arduino, ESP32-S3, GC9A01 + FT3267)
+   |  Wi-Fi, MQTT of WebSocket (latency < 200 ms)
+Telefoon (PWA, React)
+   |  dunne API-proxy
+Mistral API (of lokaal klein model voor eenvoudige taken)
 ```
 
-## Test / simulatie
-`node test/simulate.js` doorloopt de gebruikersstroom headless (mini-DOM-stub) en logt wat er gebeurt.
+## Belofte
 
-## Mockups
-`mockups/scherm-gesprek.svg`, `scherm-opdrachten.svg`, `scherm-voortgang.svg` — statische scherm-ontwerpen (vervanger voor screenshots; geen browser/video in de sandbox).
+> Een fijne, aanvoelende persoonlijke AI-assistent. Europees ontwikkeld, privacy-bewust, met een unieke bediening via de M5Dial en je telefoon. Je data blijft van jou.
 
-## Iteratielogboek (UI-verbeteringen)
+## Kerninteracties
 
-### Iteratie 1 — patronen van Character.ai / Feely / habit-apps toegepast
-- Lessen: Character.ai = avatar/persona + suggestie-chips + schone chatstream; Feely = mascot, kleurcodering, heatmap, zachte tone; habit-apps = GitHub-heatmap, streak-flame, "niet de keten breken".
-- Geïmplementeerd: SVG-mascot, AI-bubbels, chips, maand-heatmap (4 niveaus + dag-marker), streak-banner, gekleurde kaarten met iconen, animaties.
-- Gevonden & gefixt via simulatie: dubbele welkomstboodschap.
-- Volgende iteraties (2-5): onboarding-flow, dark/light toggle, home-widget, on-device LLM-koppeling, notificaties.
+1. **Het ochtendritueel**: om 09:00 zoemt de Dial zacht. Draai, druk, ochtendoefening klaar.
+2. **De dagquiz**: Theaetetus stelt quizvragen (De Slimste Mens-stijl); antwoord op de Dial (encoder-klik per optie) of op de telefoon. Scores lopen synchroon door.
+3. **De sessie-chip**: RFID activeert jouw profiel.
+4. **De reflectie**: korte antwoorden op de Dial, diepgang op de telefoon.
 
-## Volgende stappen naar Android/iOS
-- Cross-platform shell (Flutter of KMP — zie `../mek-ai-android`)
-- On-device model via llama.cpp / MLC / LiteRT (Android) en Apple Foundation Models / MLX (iOS)
-- Prompt-profielen als JSON-configuratie
+## Roadmap
+
+- [ ] Week 1 (26-30 dec 2026): prototype firmware + PWA-schermen
+- [ ] Jan 2027: werkende quiz-loop over Dial <-> telefoon
+- [ ] Q1 2027: beta met 10 testgebruikers
+- [ ] Q2 2027: lancering + productvideo
+
+## Team
+
+Maarten Klok & Roger Busser.

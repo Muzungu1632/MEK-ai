@@ -19,6 +19,7 @@
     <button data-tab="taken">Taken</button>
     <button data-tab="voortgang">Voortgang</button>
     <button data-tab="reflectie">Reflectie</button>
+    <button data-tab="dialoog">Dialoog</button>
     <button data-tab="instellingen">Instellingen</button>
   </nav>
   <main>
@@ -89,6 +90,23 @@
       <ul id="reflection-list" class="cards"></ul>
     </section>
 
+    <section id="tab-dialoog" class="tab">
+      <h2>🌀 De Dialoog (M5Dial)</h2>
+      <p class="hint">Socratisch bevraagd worden via de fysieke Dial. In deze web-versie simuleer je de Dial met de draai-knoppen — de events gaan door hetzelfde protocol (<code>verwerkDialEvent</code>).</p>
+      <div class="card dialoog-card">
+        <div id="dialoog-vraag"></div>
+        <div id="dialoog-antwoorden" class="dialoog-antwoorden"></div>
+        <div class="model-actions">
+          <button id="dialoog-draai-links" title="Draai links">↺</button>
+          <button id="dialoog-draai-rechts" title="Draai rechts">↻</button>
+          <button id="dialoog-nieuw">Nieuwe sessie</button>
+        </div>
+        <p id="dialoog-score" class="hint"></p>
+        <p id="dialoog-aarzel" class="hint"></p>
+        <p id="dialoog-feedback"></p>
+      </div>
+    </section>
+
     <section id="tab-instellingen" class="tab">
       <h2>Instellingen</h2>
       <div class="settings-group">
@@ -157,5 +175,6 @@
 <div id="reminder-banner" class="hidden"></div>
 <script src="app.js"></script>
 <script src="games.js"></script>
+<script type="module" src="dialoog-web.js"></script>
 </body>
 </html>

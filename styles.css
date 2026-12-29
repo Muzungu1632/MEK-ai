@@ -118,3 +118,13 @@ button.hidden,.hidden{display:none}
 .timing-marker{position:absolute;top:-4px;width:6px;height:34px;background:var(--accent);border-radius:3px}
 .breath-circle{width:110px;height:110px;border-radius:50%;margin:16px auto;background:radial-gradient(circle,var(--accent-2),var(--accent));transition:transform 3.5s ease-in-out}
 .breath-circle.big{transform:scale(1.45)}
+
+/* Dialoog-tab — palet uit docs/handoff-code.md (Monument Valley/Escher) */
+.dialoog-card{background:#FAF3E3;border-color:#E8D5B0;color:#2E2A26}
+.dialoog-opt{border-color:#E8D5B0;background:#fff}
+.dialoog-opt:hover:not(:disabled){border-color:#C4694F;background:#FAF3E3}
+#dialoog-vraag h3{color:#2E2A26}
+#dialoog-draai-links,#dialoog-draai-rechts{background:linear-gradient(135deg,#4E8B84,#3a6b65)}
+#dialoog-nieuw{background:linear-gradient(135deg,#C4694F,#a85238)}
+#dialoog-feedback{font-weight:600;color:#4E8B84;min-height:1.4em}
+.dialoog-antwoorden{display:flex;flex-direction:column;gap:6px;margin-top:10px}

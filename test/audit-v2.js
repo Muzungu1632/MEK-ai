@@ -32,8 +32,8 @@ function makeEl(tag) {
   return el;
 }
 const ids = {};
-const tabSections = ["chat", "oefening", "taken", "voortgang", "reflectie", "instellingen"].map(t => { const s = makeEl("section"); s.id = "tab-" + t; return s; });
-const navButtons = ["chat", "oefening", "taken", "voortgang", "reflectie", "instellingen"].map(t => { const b = makeEl("button"); b.dataset.tab = t; return b; });
+const tabSections = ["chat", "oefening", "taken", "voortgang", "reflectie", "instellingen", "dialoog"].map(t => { const s = makeEl("section"); s.id = "tab-" + t; return s; });
+const navButtons = ["chat", "oefening", "taken", "voortgang", "reflectie", "instellingen", "dialoog"].map(t => { const b = makeEl("button"); b.dataset.tab = t; return b; });
 const el = id => {
   if (id.startsWith("tab-")) return tabSections.find(s => s.id === id);
   return ids[id] || (ids[id] = makeEl("div"));
@@ -77,6 +77,10 @@ check("GEEN blokkeer-overlay meer in HTML", !fs.readFileSync(path.join(ROOT, "in
   check("canvas-guards (getContext)", (gs.split("getContext &&").length - 1) >= 2);
   check("game CSS", fs.readFileSync(path.join(ROOT, "styles.css"), "utf8").includes(".mem-grid") && fs.readFileSync(path.join(ROOT, "styles.css"), "utf8").includes(".breath-circle"));
   check("GAMES = 10", A.GAMES.length === 10);
+  check("handoff: Dialoog-tab in HTML", fs.readFileSync(path.join(ROOT, "index.html"), "utf8").includes('id="tab-dialoog"'));
+  check("handoff: dialoog-web.js module", fs.readFileSync(path.join(ROOT, "index.html"), "utf8").includes('src="dialoog-web.js"'));
+  check("handoff: MV-palet (crème/terracotta/teal)", (() => { const c = fs.readFileSync(path.join(ROOT, "styles.css"), "utf8"); return c.includes("#FAF3E3") && c.includes("#C4694F") && c.includes("#4E8B84"); })());
+  check("handoff: protocol.jsEvents (draai/bevestig)", (() => { const p = fs.readFileSync(path.join(ROOT, "app/src/logic/protocol.js"), "utf8"); return p.includes('"draai"') && p.includes('"bevestig"'); })());
 
 navButtons.forEach((b, i) => { b.click(); check("tab '" + b.dataset.tab + "' active", tabSections[i].classList.contains("active") && b.classList.contains("active")); });
 

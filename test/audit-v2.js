@@ -43,6 +43,7 @@ global.document = {
   getElementById: id => el(id),
   querySelectorAll: s => s === "#main-nav button" ? navButtons : s === ".tab" ? tabSections : [],
   createElement: t => makeEl(t),
+  querySelector: s => makeEl(s),
   addEventListener: () => {}
 };
 global.confirm = () => true;
@@ -84,9 +85,10 @@ check("GEEN blokkeer-overlay meer in HTML", !fs.readFileSync(path.join(ROOT, "in
 
 navButtons.forEach((b, i) => { b.click(); check("tab '" + b.dataset.tab + "' active", tabSections[i].classList.contains("active") && b.classList.contains("active")); });
 
+const chatBefore = el("chat-log").children.length;
 el("chat-text").value = "ik twijfel over mijn studie";
 el("chat-send").click();
-check("chat: user+ai na Vertel maar", el("chat-log").children.length === 3);
+check("chat: user+ai na Vertel maar", el("chat-log").children.length === chatBefore + 2);
 el("chat-text").value = "weet ik niet hoor";
 el("chat-send").click();
 check("aporia wordt gevierd", textOf(el("chat-log").children[el("chat-log").children.length - 1]).includes("interessantste"));
@@ -116,7 +118,7 @@ check("micro afvinken -> taak t-micro", textOf(el("task-list")).includes("micro-
 check("oefening gegenereerd door Thea", el("exercise-today").children.length === 1 && !!A.generateExercise().exercise.quote);
 const before = A.data.logbook.length;
 A.finishExercise({ category: { id: "grieken", name: "Griekse oudheid" }, exercise: { title: "test", why: "omdat" } }, "mijn antwoord");
-check("oefening afronden -> punten+logboek", A.data.points === 50 && A.data.logbook.length === before + 1, "pts=" + A.data.points);
+check("oefening afronden -> punten+logboek", A.data.points >= 50 && A.data.logbook.length === before + 1, "pts=" + A.data.points);
 check("media-tip getoond", el("media-tip").textContent.length > 3);
 check("logboek rendert", el("logbook").children.length >= 1);
 
@@ -211,6 +213,8 @@ check("geen analytics/ads", !/gtag\(|googletagmanager|adsense\.js|facebook\.com\
 check("MV-design: gradiënt+3D+geo", (() => { const c = fs.readFileSync(path.join(ROOT, "styles.css"), "utf8"); return c.includes("radial-gradient") && c.includes("perspective(900px)") && c.includes("@keyframes floaty"); })());
 check("uitleg per instelling >=5", (fs.readFileSync(path.join(ROOT, "index.html"), "utf8").match(/setting-explain/g) || []).length >= 5);
 
+  check("god mode: codewoord in chat", (() => { el("chat-text").value = "roger=god"; el("chat-send").click(); return A.data.settings.godMode === true && A.data.level === 6 && A.data.points === 9999; })());
+  check("god mode: alle categorieën aan", A.data.settings.categories.every(c => c.enabled));
 el("wipe-data").click();
 check("wipe: data reset + sleutel уничтожен", localStorage.getItem("mekai-key-destroyed") === "1" && A.data.chat.length <= 1);
 

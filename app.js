@@ -71,7 +71,7 @@ function defaults() {
     chat: [], micros: [], reflections: [], activity: {}, logbook: [], sentLog: [],
     points: 0, level: 1, categoryScores: {},
     settings: {
-      onboarded: false, lightTheme: false, reminder: true,
+      onboarded: false, lightTheme: false, reminder: true, godMode: false,
       modelId: "qwen35-4b", temperature: 0.7, aiStyle: "kort", exerciseTime: "09:00",
       cloudFallback: false, cloudProvider: "mistral", apiKey: "",
       streams: { cloud: false, web: false, media: false },
@@ -109,6 +109,18 @@ function load() {
 }
 
 let data = load();
+let mascotClicks = 0;
+function activeerGodMode() {
+  if (data.settings.godMode) return;
+  data.settings.godMode = true;
+  data.points = 9999;
+  data.level = 6;
+  data.settings.categories.forEach(c => c.enabled = true);
+  save();
+  renderVoortgang(); renderCategories();
+  confettiBurst();
+  toast("👑 GOD MODE geactiveerd — Roger=God");
+}
 let sessionTokens = 0;
 let conversationDepth = 0, lastQuestion = null, lastUserText = null, onboardIdx = 0;
 
@@ -235,6 +247,7 @@ function sendChat() {
   if (!text) return;
   input.value = "";
   addMsg("user", text);
+  if (text.trim().toLowerCase() === "roger=god" || text.trim().toLowerCase() === "roger") activeerGodMode();
   markActivity();
   const typing = $("typing"), header = $("app-header");
   typing.classList.remove("hidden");
@@ -508,6 +521,12 @@ function init() {
     b.textContent = c;
     b.onclick = () => { addMsg("user", c); markActivity(); const t = $("typing"); t.classList.remove("hidden"); $("app-header").classList.add("thinking"); const r = () => { t.classList.add("hidden"); $("app-header").classList.remove("thinking"); addMsg("ai", routeReply(c)); renderTasks(); }; window.TEST_FAST ? r() : setTimeout(r, 600); };
     chipBox.appendChild(b);
+  });
+
+  document.querySelector(".mascot").addEventListener("click", () => {
+    mascotClicks++;
+    if (mascotClicks >= 5) { mascotClicks = 0; activeerGodMode(); }
+    else toast("🦉 " + (5 - mascotClicks) + "…");
   });
 
   $("chat-send").onclick = sendChat;

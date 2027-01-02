@@ -11,7 +11,8 @@ const GAMES = [
   { id: "stacker", name: "🧱 Stapelaar (Tetris-lite)", desc: "Laat blokken vallen en vul hele rijen. 10 levels." },
   { id: "timing", name: "🎯 Timing-bar", desc: "Stop de marker in de groene zone. 5 rondes." },
   { id: "quiz", name: "🧠 De Slimste Thea", desc: "5 quizvragen over filosofie & de app." },
-  { id: "breath", name: "🫁 Adem-oefening", desc: "Volg de cirkel: 4 sec in, 4 sec uit. 30 seconden." }
+  { id: "breath", name: "🫁 Adem-oefening", desc: "Volg de cirkel: 4 sec in, 4 sec uit. 30 seconden." },
+  { id: "murdoku", name: "🔢 Murdoku (Sudoku)", desc: "Vul het 9x9 rooster — elke rij, kolom en blok 1-9. 3 fouten = game over." }
 ];
 
 function renderGamePicker() {
@@ -53,7 +54,7 @@ function startGame(id) {
   if (stage.scrollIntoView) stage.scrollIntoView({ behavior: "smooth", block: "start" });
   ({ memory: gameMemory, reaction: gameReaction, stroop: gameStroop, simon: gameSimon,
      anagram: gameAnagram, maze: gameMaze, stacker: gameStacker, timing: gameTiming,
-     quiz: gameQuiz, breath: gameBreath })[id](area);
+     quiz: gameQuiz, breath: gameBreath, murdoku: gameMurdoku })[id](area);
 }
 
 function gameDone(score, max, label) {
@@ -379,6 +380,107 @@ function gameQuiz(area) {
     });
   }
   next();
+}
+
+/* 11 — Murdoku (Sudoku) */
+function sudokuGen() {
+  const grid = Array.from({ length: 9 }, () => Array(9).fill(0));
+  function fill() {
+    for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) {
+      if (!grid[r][c]) {
+        const nums = [1,2,3,4,5,6,7,8,9].sort(() => Math.random() - 0.5);
+        for (const n of nums) if (sOk(grid, r, c, n)) { grid[r][c] = n; if (fill()) return true; grid[r][c] = 0; }
+        return false;
+      }
+    }
+    return true;
+  }
+  fill();
+  const puzzle = grid.map(r => r.slice());
+  let removed = 0;
+  while (removed < 42) {
+    const r = Math.floor(Math.random() * 9), c = Math.floor(Math.random() * 9);
+    if (!puzzle[r][c]) continue;
+    const backup = puzzle[r][c];
+    puzzle[r][c] = 0;
+    if (telOplossingen(puzzle.map(x => x.slice())) !== 1) puzzle[r][c] = backup;
+    else removed++;
+  }
+  return puzzle;
+}
+function telOplossingen(g, count = 0) {
+  if (count > 1) return count;
+  for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) {
+    if (!g[r][c]) {
+      for (let n = 1; n <= 9; n++) {
+        if (sOk(g, r, c, n)) { g[r][c] = n; count = telOplossingen(g, count); if (count > 1) return count; g[r][c] = 0; }
+      }
+      return count;
+    }
+  }
+  return count + 1;
+}
+function sOk(g, r, c, n) {
+  for (let i = 0; i < 9; i++) if (g[r][i] === n || g[i][c] === n) return false;
+  const br = r - r % 3, bc = c - c % 3;
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if (g[br + i][bc + j] === n) return false;
+  return true;
+}
+
+function gameMurdoku(area) {
+  const puzzle = sudokuGen();
+  const sol = puzzle.map(r => r.slice());
+  // los op voor de oplossing
+  (function solve(g) {
+    for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) {
+      if (!g[r][c]) {
+        for (let n = 1; n <= 9; n++) if (sOk(g, r, c, n)) { g[r][c] = n; if (solve(g)) return true; g[r][c] = 0; }
+        return false;
+      }
+    }
+    return true;
+  })(sol);
+  let fouten = 0, ingevuld = 0;
+  const grid = document.createElement("div");
+  grid.className = "sudoku-grid";
+  const info = document.createElement("p");
+  info.className = "hint";
+  const numpad = document.createElement("div");
+  numpad.className = "maze-ctrl";
+  area.appendChild(grid); area.appendChild(numpad); area.appendChild(info);
+  let geselecteerd = null;
+  const cells = [];
+  for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) {
+    const cell = document.createElement("button");
+    cell.className = "sudoku-cell" + (puzzle[r][c] ? " given" : "");
+    if ((r % 3 === 2 && r !== 8) || (c % 3 === 2 && c !== 8)) cell.classList.add("blk");
+    cell.textContent = puzzle[r][c] || "";
+    if (!puzzle[r][c]) cell.onclick = () => { cells.forEach(x => x.classList.remove("sel")); cell.classList.add("sel"); geselecteerd = { cell, r, c }; };
+    grid.appendChild(cell);
+    cells.push(cell);
+  }
+  for (let n = 1; n <= 9; n++) {
+    const b = document.createElement("button");
+    b.textContent = n;
+    b.onclick = () => {
+      if (!geselecteerd || faults()) return;
+      const { cell, r, c } = geselecteerd;
+      if (sol[r][c] === n) {
+        cell.textContent = n; cell.classList.add("good"); cell.classList.remove("sel");
+        if (++ingevuld === 81 - cells.filter(x => x.classList.contains("given")).length) gameDone(10, 10, "Murdoku");
+        info.textContent = "Ingevuld: " + ingevuld + " · fouten: " + fouten;
+      } else {
+        fouten++;
+        cell.classList.add("bad");
+        setTimeout(() => cell.classList.remove("bad"), 400);
+        info.textContent = "Fout! (" + fouten + "/3)";
+        if (fouten >= 3) gameDone(0, 10, "Murdoku");
+      }
+    };
+    numpad.appendChild(b);
+  }
+  function faults() { return fouten >= 3; }
+  info.textContent = "Kies een leeg vakje, tik een getal. 3 fouten = klaar.";
 }
 
 /* 10 — Ademhaling */

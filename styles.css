@@ -128,3 +128,18 @@ button.hidden,.hidden{display:none}
 #dialoog-nieuw{background:linear-gradient(135deg,#C4694F,#a85238)}
 #dialoog-feedback{font-weight:600;color:#4E8B84;min-height:1.4em}
 .dialoog-antwoorden{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+
+.sudoku-grid{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;max-width:340px;margin:0 auto;background:#2E2A26;padding:2px;border-radius:12px}
+.sudoku-cell{aspect-ratio:1;border:none;border-radius:4px;background:#FAF3E3;color:#2E2A26;font-weight:700;font-size:1rem;padding:0;box-shadow:none}
+.sudoku-cell.given{background:#E8D5B0;font-weight:800}
+.sudoku-cell.sel{outline:3px solid #4E8B84}
+.sudoku-cell.good{background:#cde7d5}
+.sudoku-cell.bad{background:#f3c1b8}
+.sudoku-cell.blk{border-right:2px solid #2E2A26}
+
+/* PERF: alleen transform/opacity animeren, compositing hints */
+.card,.msg,.settings-group,nav button,button{will-change:transform}
+@media (max-width:560px){
+  header,nav,.card,.msg,.settings-group{backdrop-filter:none}
+  .geo{animation:none}
+}

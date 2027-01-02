@@ -143,3 +143,6 @@ button.hidden,.hidden{display:none}
   header,nav,.card,.msg,.settings-group{backdrop-filter:none}
   .geo{animation:none}
 }
+
+.murdoku-grid .room-a{background:#FAF3E3}
+.murdoku-grid .room-b{background:#dcefe9}

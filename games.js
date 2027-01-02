@@ -12,7 +12,8 @@ const GAMES = [
   { id: "timing", name: "🎯 Timing-bar", desc: "Stop de marker in de groene zone. 5 rondes." },
   { id: "quiz", name: "🧠 De Slimste Thea", desc: "5 quizvragen over filosofie & de app." },
   { id: "breath", name: "🫁 Adem-oefening", desc: "Volg de cirkel: 4 sec in, 4 sec uit. 30 seconden." },
-  { id: "murdoku", name: "🔢 Murdoku (Sudoku)", desc: "Vul het 9x9 rooster — elke rij, kolom en blok 1-9. 3 fouten = game over." }
+  { id: "sudoku", name: "🔢 Sudoku", desc: "Vul het 9x9 rooster — elke rij, kolom en blok 1-9. 3 fouten = game over." },
+  { id: "murdoku", name: "🕵️ Murdoku (moordmysterie)", desc: "Plaats de verdachten (één per rij/kolom). Wie zit alléén bij het slachtoffer? Dat is de dader." }
 ];
 
 function renderGamePicker() {
@@ -54,7 +55,7 @@ function startGame(id) {
   if (stage.scrollIntoView) stage.scrollIntoView({ behavior: "smooth", block: "start" });
   ({ memory: gameMemory, reaction: gameReaction, stroop: gameStroop, simon: gameSimon,
      anagram: gameAnagram, maze: gameMaze, stacker: gameStacker, timing: gameTiming,
-     quiz: gameQuiz, breath: gameBreath, murdoku: gameMurdoku })[id](area);
+     quiz: gameQuiz, breath: gameBreath, sudoku: gameMurdoku, murdoku: gameMoordmysterie })[id](area);
 }
 
 function gameDone(score, max, label) {
@@ -481,6 +482,65 @@ function gameMurdoku(area) {
   }
   function faults() { return fouten >= 3; }
   info.textContent = "Kies een leeg vakje, tik een getal. 3 fouten = klaar.";
+}
+
+/* 12 — Echte Murdoku: moordmysterie-logigrid */
+function gameMoordmysterie(area) {
+  const N = 4;
+  const namen = ["Anna", "Brechtje", "Cobus"];
+  const emojis = ["👩", "🧔", "👨‍🦰"];
+  // genereer geldige plaatsing: één per rij en kolom
+  const cols = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
+  const rows = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
+  const victim = { r: rows[3], c: cols[3] };
+  const suspects = namen.map((n, i) => ({ naam: n, emoji: emojis[i], r: rows[i], c: cols[i] }));
+  // kamers: linkerhelft vs rechterhelft (kolommen 0-1 / 2-3)
+  const roomOf = c => (c < 2 ? "woonkamer" : "keuken");
+  const killer = suspects.find(s => roomOf(s.c) === roomOf(victim.c));
+  const grid = document.createElement("div");
+  grid.className = "sudoku-grid murdoku-grid";
+  const info = document.createElement("p");
+  info.className = "hint";
+  const chips = document.createElement("div");
+  chips.className = "maze-ctrl";
+  const accuse = document.createElement("button");
+  accuse.textContent = "🚨 Wie is de dader?";
+  area.appendChild(grid); area.appendChild(chips); area.appendChild(accuse); area.appendChild(info);
+  const cells = [];
+  let gekozen = null;
+  const geplaatste = {};
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const cell = document.createElement("button");
+    cell.className = "sudoku-cell room-" + (c < 2 ? "a" : "b");
+    cell.textContent = (r === victim.r && c === victim.c) ? "💀" : "";
+    cell.onclick = () => {
+      if (!gekozen || (r === victim.r && c === victim.c)) return;
+      if (Object.values(geplaatste).some(p => p.r === r || p.c === c)) { info.textContent = "❌ Rij/kolom bezet!"; return; }
+      Object.values(geplaatste).forEach(p => { p.cell.textContent = ""; });
+      geplaatste[gekozen.naam] = { r, c, cell };
+      cell.textContent = gekozen.emoji;
+      info.textContent = "Verdachten geplaatst: " + Object.keys(geplaatste).length + "/" + namen.length + " — klik dan op de beschuldiging.";
+    };
+    grid.appendChild(cell);
+    cells.push(cell);
+  }
+  namen.forEach((n, i) => {
+    const b = document.createElement("button");
+    b.textContent = emojis[i] + " " + n;
+    b.onclick = () => { chips.querySelectorAll("button").forEach(x => x.style.outline = ""); b.style.outline = "3px solid #C4694F"; gekozen = { naam: n, emoji: emojis[i] }; info.textContent = n + " geselecteerd — klik een leeg vakje."; };
+    chips.appendChild(b);
+  });
+  accuse.onclick = () => {
+    if (Object.keys(geplaatste).length < namen.length) { info.textContent = "Plaats eerst alle 3 de verdachten!"; return; }
+    const inRoom = Object.entries(geplaatste).filter(([n, p]) => roomOf(p.c) === roomOf(victim.c));
+    const dader = inRoom.length === 1 && inRoom[0][0] === killer.naam;
+    info.textContent = dader
+      ? "🎉 " + killer.naam + " is de dader! (alleen bij het slachtoffer in de " + roomOf(victim.c) + ")"
+      : "❌ Niet " + (inRoom[0] ? inRoom[0][0] : "iemand") + " — de dader is degene alléén bij de 💀.";
+    if (dader) gameDone(10, 10, "Murdoku");
+    else gameDone(0, 10, "Murdoku");
+  };
+  info.textContent = "Regels: 1 per rij/kolom. Kamers: " + "links = woonkamer, rechts = keuken. 💀 = slachtoffer.";
 }
 
 /* 10 — Ademhaling */

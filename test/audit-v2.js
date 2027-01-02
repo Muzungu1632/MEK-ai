@@ -213,7 +213,7 @@ check("geen analytics/ads", !/gtag\(|googletagmanager|adsense\.js|facebook\.com\
 check("MV-design: gradiënt+3D+geo", (() => { const c = fs.readFileSync(path.join(ROOT, "styles.css"), "utf8"); return c.includes("radial-gradient") && c.includes("perspective(900px)") && c.includes("@keyframes floaty"); })());
 check("uitleg per instelling >=5", (fs.readFileSync(path.join(ROOT, "index.html"), "utf8").match(/setting-explain/g) || []).length >= 5);
 
-  check("god mode: codewoord in chat", (() => { el("chat-text").value = "roger=god"; el("chat-send").click(); return A.data.settings.godMode === true && A.data.level === 6 && A.data.points === 9999; })());
+  check("god mode: codewoord in chat", (() => { el("chat-text").value = "maarten=god"; el("chat-send").click(); return A.data.settings.godMode === true && A.data.level === 6 && A.data.points === 9999; })());
   check("god mode: alle categorieën aan", A.data.settings.categories.every(c => c.enabled));
 el("wipe-data").click();
 check("wipe: data reset + sleutel уничтожен", localStorage.getItem("mekai-key-destroyed") === "1" && A.data.chat.length <= 1);

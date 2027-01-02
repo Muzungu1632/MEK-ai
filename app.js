@@ -119,7 +119,7 @@ function activeerGodMode() {
   save();
   renderVoortgang(); renderCategories();
   confettiBurst();
-  toast("👑 GOD MODE geactiveerd — Roger=God");
+  toast("👑 GOD MODE geactiveerd — Maarten=God");
 }
 let sessionTokens = 0;
 let conversationDepth = 0, lastQuestion = null, lastUserText = null, onboardIdx = 0;
@@ -247,7 +247,7 @@ function sendChat() {
   if (!text) return;
   input.value = "";
   addMsg("user", text);
-  if (text.trim().toLowerCase() === "roger=god" || text.trim().toLowerCase() === "roger") activeerGodMode();
+  if (text.trim().toLowerCase() === "maarten=god" || text.trim().toLowerCase() === "maarten") activeerGodMode();
   markActivity();
   const typing = $("typing"), header = $("app-header");
   typing.classList.remove("hidden");

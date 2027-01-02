@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEK/ai — Thea</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app-shell">
+  <header id="app-header">
+    <h1><span class="mascot">🦉</span>MEK/ai</h1>
+    <p>Je lokale Socratische denkspartner — <b>Thea</b></p>
+    <span class="geo geo-1"></span><span class="geo geo-2"></span><span class="geo geo-3"></span>
+  </header>
+  <nav id="main-nav">
+    <button data-tab="chat" class="active">Gesprek</button>
+    <button data-tab="oefening">Oefening</button>
+    <button data-tab="taken">Taken</button>
+    <button data-tab="voortgang">Voortgang</button>
+    <button data-tab="reflectie">Reflectie</button>
+    <button data-tab="instellingen">Instellingen</button>
+  </nav>
+  <main>
+    <section id="tab-chat" class="tab active">
+      <div class="today-card" id="today-card"></div>
+      <div id="chat-log" class="chat-log"></div>
+      <div id="typing" class="typing hidden">Thea denkt na<span class="dots"><span>.</span><span>.</span><span>.</span></span></div>
+      <div class="chips" id="chips"></div>
+      <div class="chat-input">
+        <input id="chat-text" type="text" placeholder="Vertel maar... (Enter = versturen, Esc = wissen)" autocomplete="off">
+        <button id="chat-send">Vertel maar</button>
+      </div>
+    </section>
+
+    <section id="tab-oefening" class="tab">
+      <h2>Dagelijkse oefening</h2>
+      <p class="hint">Thea bedenkt de oefening zelf — uit haar filosofische repertoire, zonder herhaling.</p>
+      <div id="exercise-today" class="cards"></div>
+      <p id="media-tip" class="hint"></p>
+      <h3>Logboek</h3>
+      <ul id="logbook" class="cards"></ul>
+    </section>
+
+    <section id="tab-taken" class="tab">
+      <h2>Taken</h2>
+      <p class="hint">Thea vinkt een taak automatisch af zodra deze voldoende is uitgevoerd.</p>
+      <ul id="task-list" class="cards"></ul>
+      <h3>Micro-opdrachten</h3>
+      <div class="chat-input">
+        <input id="micro-text" type="text" placeholder="Nieuwe micro-opdracht..." autocomplete="off">
+        <button id="micro-add">Toevoegen</button>
+      </div>
+      <ul id="micro-list" class="cards"></ul>
+    </section>
+
+    <section id="tab-voortgang" class="tab">
+      <h2>Voortgang</h2>
+      <div class="card streak-card"><span id="flame">💡</span> <strong id="stat-streak">0</strong> dagen streak <span class="chain">— gemiste dag kost niets</span> · beste: <b id="stat-best">0</b></div>
+      <div class="today-card">
+        <div class="stat"><span id="stat-points">0</span><label>punten</label></div>
+        <div class="stat"><span id="stat-level">1</span><label>level <span id="stat-avatar">🐣</span></label></div>
+        <div class="stat"><span id="stat-tasks">0/4</span><label>taken</label></div>
+        <div class="stat"><span id="stat-micro">0</span><label>micro gedaan</label></div>
+      </div>
+      <div class="progress-track"><div id="progress-fill" class="progress-fill main"></div></div>
+      <p class="hint" id="progress-label"></p>
+      <h3>Laatste 7 dagen</h3>
+      <div class="week-strip" id="week-strip"></div>
+      <h3>Maand</h3>
+      <div class="heatmap" id="heatmap"></div>
+      <div class="legend">minder <i style="background:var(--panel-2)"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> meer</div>
+    </section>
+
+    <section id="tab-reflectie" class="tab">
+      <h2>Reflectie</h2>
+      <div class="chat-input">
+        <input id="reflect-search" type="text" placeholder="Zoek in reflecties..." autocomplete="off">
+      </div>
+      <div class="chat-input">
+        <input id="reflect-text" type="text" placeholder="Schrijf een reflectie..." autocomplete="off">
+        <button id="reflect-save">Bewaar</button>
+      </div>
+      <button id="reflect-next">Volgende vraag</button>
+      <p class="hint" id="reflect-q"></p>
+      <ul id="reflection-list" class="cards"></ul>
+    </section>
+
+    <section id="tab-instellingen" class="tab">
+      <h2>Instellingen</h2>
+      <div class="settings-group">
+        <h3>🧠 AI-model (on-device)</h3>
+        <p class="hint">Volledig lokaal. Zonder model gebruikt Thea de ingebouwde regel-engine.</p>
+        <p class="setting-explain">Gevolg: een groter model denkt scherper maar deelt RAM (16 GB totaal) met Android; de regel-engine kost niets maar denkt niet echt na.</p>
+        <select id="model-select"></select>
+        <p id="model-warning" class="warning hidden"></p>
+        <div class="model-actions">
+          <button id="model-download">Download model</button>
+          <button id="model-delete" class="danger hidden">Verwijder</button>
+          <span id="model-status" class="model-status"></span>
+        </div>
+        <div id="model-progress-bar" class="progress-bar"><div id="model-progress" class="progress-fill"></div></div>
+        <div class="settings-row">
+          <label for="ai-temp">Creativiteit: <span id="ai-temp-label">0.7</span></label>
+          <p class="setting-explain">Gevolg: laag = precies; hoog = creatiever.</p>
+          <input id="ai-temp" type="range" min="0" max="1" step="0.1">
+        </div>
+        <div class="settings-row">
+          <label for="ai-style">Stijl van Thea</label>
+          <p class="setting-explain">Gevolg: kort & direct vs. filosofisch-uitgebreid.</p>
+          <select id="ai-style"><option value="kort">Kort & direct</option><option value="uitgebreid">Filosofisch</option></select>
+        </div>
+        <div class="settings-row">
+          <label for="exercise-time">Oefening-tijdstip</label>
+          <p class="setting-explain">Gevolg: lokale melding op dit tijdstip; werkt offline.</p>
+          <input id="exercise-time" type="time" value="09:00">
+        </div>
+        <div class="settings-row">
+          <label>Oefening-categorieën</label>
+          <p class="setting-explain">Gevolg: alleen angeschakelde stromen komen in Thea's rotatie.</p>
+          <div id="cat-list"></div>
+        </div>
+      </div>
+      <div class="settings-group">
+        <h3>🔒 Privacy & stromen</h3>
+        <p class="hint">Geen account, geen analytics, geen ads. Alles lokaal.</p>
+        <label class="toggle"><input id="stream-cloud" type="checkbox"> Cloud-stroom (anoniem, via gateway)</label>
+        <p class="setting-explain">Gevolg: AAN = bij lokaal falen mag een geanonimiseerde call uitgaan (gelogd hieronder). Altijd intrekbaar.</p>
+        <label class="toggle"><input id="stream-web" type="checkbox"> Websearch-stroom</label>
+        <label class="toggle"><input id="stream-media" type="checkbox"> Media-generatie-stroom</label>
+        <label class="toggle"><input id="cloud-fallback" type="checkbox"> Cloud-fallback bij falen lokaal model</label>
+        <p class="setting-explain">Gevolg: AAN = data kan het toestel verlaten bij falen; UIT = 100% lokaal.</p>
+        <select id="cloud-provider"><option value="mistral">Mistral</option><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option></select>
+        <input id="api-key" type="password" placeholder="API-sleutel (lokaal opgeslagen)" autocomplete="off">
+        <h4>📤 Wat heb ik verstuurd?</h4>
+        <ul id="sent-log" class="cards"></ul>
+      </div>
+      <div class="settings-group">
+        <h3>🎨 Weergave & gegevens</h3>
+        <label class="toggle"><input id="set-theme"> Licht thema</label>
+        <div class="model-actions">
+          <button id="export-md">Exporteer dossier (JSON+MD)</button>
+          <button id="import-btn">Importeer</button>
+          <input id="import-file" type="file" accept="application/json" class="hidden">
+          <button id="clear-chat">Gesprek wissen</button>
+          <button id="wipe-data" class="danger">Alles wissen (sleutel vernietigen)</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <button id="rotate-world" title="Draai de wereld">🌀</button>
+</div>
+<div id="toast" class="toast"></div>
+<div id="reminder-banner" class="hidden"></div>
+<script src="app.js"></script>
+</body>
+</html>
